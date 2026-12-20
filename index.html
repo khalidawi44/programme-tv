@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="TV Sport">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#063d22">
-<meta name="claude:search" content="Programme TV complet de toutes les chaînes françaises, gratuites et payantes, avec le sport et le football en priorité et une page dédiée au FC Nantes. On parcourt ce qui passe maintenant, ce soir ou les jours suivants, on filtre par chaîne, discipline ou compétition, et on cherche une équipe. Filtres par sport, pays, compétition et équipe. Un second côté, Paris sportifs, liste les matchs à venir avec des cotes trouvées sur le web et un lien vers Winamax. Guide télé façon Télé 7 Jours ou programme-tv, aux couleurs jaune et vert.">
+<meta name="claude:search" content="Programme TV complet de toutes les chaînes françaises, gratuites et payantes, avec le sport et le football en priorité, et le suivi de ses équipes favorites. On parcourt ce qui passe maintenant, ce soir ou les jours suivants, on filtre par chaîne, discipline ou compétition, et on cherche une équipe. Filtres par sport, pays, compétition et équipe. Un second côté, Paris sportifs, liste les matchs à venir avec des cotes trouvées sur le web et un lien vers Winamax. Guide télé façon Télé 7 Jours ou programme-tv, aux couleurs jaune et vert.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,14 @@ body.bet header{background:#1d1d2b}body.bet .logo{background:#ff2d2d}
 .ogrid span{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ogrid b{font:700 22px/1.1 "Barlow Condensed",sans-serif}
 .flt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .flt summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:grid;gap:10px}.tcard .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard h3{font-size:24px}
+.fhead{display:flex;align-items:center;gap:8px;margin-bottom:4px}.fhead .btn{margin-left:auto}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.flab{font-size:12.5px;font-weight:700;color:var(--mute);margin:8px 0 4px;display:flex;gap:8px;align-items:center}
+.lnk{color:var(--blue);font-weight:600}
+.chip.live[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.flt .tw{margin:4px 0 2px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:10px}
 .fgrid label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
 .fgrid select,.fgrid input{color:var(--ink);font-weight:400}
 .tw{display:flex;gap:4px;align-items:center}.tw input{flex:1}
@@ -80,9 +87,9 @@ main{max-width:1240px;margin:auto;padding:14px 16px 20px}
 
 <nav class="tabs" aria-label="Rubriques">
   <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>À la une</a>
-  <a href="#nantes" data-v="nantes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>FC Nantes</a>
-  <a href="#foot" data-v="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Foot</a>
+    <a href="#foot" data-v="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Foot</a>
   <a href="#sport" data-v="sport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Sport</a>
+  <a href="#equipes" data-v="equipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z"/></svg>Équipes</a>
   <a href="#chaines" data-v="chaines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 2l4 4 4-4"/></svg>Chaînes</a>
   <a href="#maliste" data-v="maliste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Ma liste</a>
 </nav>
@@ -129,7 +136,7 @@ input[type=search],select{border:1px solid var(--line);background:var(--card);bo
 .p .s{font-size:13.5px;color:var(--mute);margin-top:2px}
 .p .c{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .p.now{border-color:var(--green);box-shadow:inset 4px 0 0 var(--green)}
-.p.nantes{box-shadow:inset 4px 0 0 var(--yel);border-color:var(--yel)}
+.p.fav,.m.fav{box-shadow:inset 4px 0 0 var(--yel);border-color:var(--yel)}
 .b{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px;background:light-dark(#eef1ec,#1e2c23);color:var(--ink);white-space:nowrap}
 .b.free{background:light-dark(#d9f2e3,#123d25);color:light-dark(#0b5a31,#9be3b7)}
 .b.pay{background:light-dark(#fde8c8,#3e2c0d);color:light-dark(#7a4a00,#ffcf7a)}
@@ -190,40 +197,19 @@ th{font-size:12.5px;color:var(--mute);font-weight:600}
 tr.past td{color:var(--mute)}
 tr.nextm td{background:light-dark(#fff8d6,#2b2508);font-weight:600}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-140%);z-index:70;background:var(--yel);color:#111;border-radius:999px;padding:6px 14px 6px 8px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .15s}
+#ptr.on{transform:translate(-50%,0)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:92vw}
 footer{max-width:1240px;margin:20px auto 0;padding:0 16px 20px;font-size:12.5px;color:var(--mute)}
 footer a{color:var(--blue)}
 </style>
 
+<div id="ptr" aria-live="polite"><svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="4"/><circle id="ptrc" cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span id="ptrt">Tiens pour mettre à jour</span></div>
 <dialog id="dlg"><div class="dh"><h2 id="dT"></h2><div id="dS" style="font-size:14px;opacity:.85"></div><button class="x" id="dX" aria-label="Fermer">×</button></div><div class="db" id="dB"></div></dialog>
 <footer id="foot"></footer>
 
 <script>
 {
-/* ---------- Données fixes FC Nantes (saison 2026-2027, Ligue 2 BKT) ---------- */
-const FCN = {
-  source: [
-    {t:'Calendrier : foot-direct.com', u:'https://www.foot-direct.com/equipe/fc-nantes'},
-    {t:'Diffuseur Ligue 2 : beIN SPORTS (tv-direct.fr)', u:'https://www.tv-direct.fr/actualites/diffusion-ligue-2-chaines-tv-saison-2026-2027/'},
-    {t:'Offre beIN Régie Ligue 2 2026-2027', u:'https://beinregie.beinsports.com/app/uploads/2026/06/beIN-REGIE-OFFRE-COMMERCIALE-LIGUE-2-BKT-2026-2027.pdf'},
-    {t:'Versailles - Nantes, Coupe de France (fflose.com)', u:'https://fflose.com/le-fc-nantes-realise-un-exploit-que-personne-navait-vu-venir-en-coupe-de-france/'}
-  ],
-  results: [
-    ['2026-12-04','Montpellier','Nantes','1-1','Ligue 2'],
-    ['2026-12-11','Nantes','Annecy','2-2','Ligue 2'],
-    ['2026-12-18','Versailles','Nantes','3-0','Coupe de France (32e, éliminé)']
-  ],
-  // date, heure prévue (provisoire), domicile, extérieur
-  fixtures: [
-    ['2027-01-02','19:00','Dijon','Nantes'],['2027-01-16','14:00','Nantes','Metz'],['2027-01-22','20:00','Dunkerque','Nantes'],
-    ['2027-01-30','14:00','Nantes','Guingamp'],['2027-02-05','20:00','Rodez','Nantes'],['2027-02-12','20:00','Nantes','Boulogne'],
-    ['2027-02-19','20:00','Reims','Nantes'],['2027-02-26','20:00','Nantes','Pau'],['2027-03-05','20:00','Nancy','Nantes'],
-    ['2027-03-12','20:00','Nantes','Saint-Étienne'],['2027-03-19','20:00','Grenoble','Nantes'],['2027-04-02','21:00','Nantes','Sochaux'],
-    ['2027-04-09','21:00','Metz','Nantes'],['2027-04-16','21:00','Red Star','Nantes'],['2027-04-23','21:00','Nantes','Montpellier'],
-    ['2027-04-30','21:00','Clermont','Nantes'],['2027-05-07','21:00','Nantes','Dijon'],['2027-05-14','21:00','Nantes','Laval'],
-    ['2027-05-22','21:00','Annecy','Nantes']
-  ]
-};
 const GRP = {fr:'France', frx:'Francophone', en:'Anglais', int:'Ailleurs'};
 const GORD = {fr:0, frx:1, en:2, int:3};
 const PAY = ['TNT gratuite','Payant','Hors TNT'];
@@ -241,7 +227,7 @@ const COUNTRIES = ['France', 'Angleterre', 'Espagne', 'Italie', 'Allemagne', 'Po
 const SPORTS = [
   ['Football', /foot|soccer|ligue|premier league|liga|calcio|fu(ss|ß)ball|futebol|fútbol/i], ['Rugby', /rugby|top 14|pro d2|champions cup/i], ['Tennis', /tennis|atp|wta/i],
   ['Basket', /basket|nba|euroligue|euroleague/i], ['Handball', /handball|starligue/i], ['Cyclisme', /cycl|vélo|tour de/i], ['Sports d\'hiver', /ski|biathlon|luge|patinage|snowboard|saut à/i],
-  ['Sports mécaniques', /formule|f1\b|moto|rallye|auto|nascar|endurance/i], ['Combat', /boxe|boxing|mma|ufc|judo|combat|catch|wrestling|kick/i],
+  ['Sports mécaniques', /formule|f1\b|moto|rallye|auto|nascar|endurance/i], ['MMA / UFC', /\bmma\b|ufc|\bares\b|\bpfl\b|bellator|hexagone|ksw|cage warriors/i], ['Boxe / combat', /boxe|boxing|judo|combat|catch|wrestling|kick|muay/i],
   ['Golf', /golf/i], ['Athlétisme', /athl/i], ['Volley', /volley/i], ['Hockey', /hockey|nhl/i], ['Fléchettes / billard', /fléchettes|darts|snooker|billard/i],
   ['Hippisme', /hippisme|course hippique|trot|galop|équitation|racing/i], ['Sports US', /nfl|nba|mlb|baseball|football américain/i], ['E-sport', /e-?sport|eligue/i]
 ];
@@ -274,14 +260,15 @@ function parisMin(dateIso, hhmm) {
 }
 
 /* ---------- État ---------- */
-const S = Object.assign({view:'accueil', day:null, fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', scope:'day', matchOnly:true, liveOnly:false, chG:'fr', chT:'all', chQ:'', at:'now', q:'', pay:'all'}, window.claude?.hot?.data?.S || {});
+const S = Object.assign({view:'accueil', day:null, fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', scope:'day', matchOnly:true, fWhen:'all', chG:'fr', chT:'all', chQ:'', at:'now', q:'', pay:'all'}, window.claude?.hot?.data?.S || {});
 let META = null, SPORT = [], CH = [];
 const DAYS = {};
 let favCh = new Set(store.get('favCh', [])), myList = store.get('myList', []), shown = 0;
 
 /* ---------- Chargement ---------- */
 async function getJSON(url, onProg) {
-  const r = await fetch(url);
+  let fresh = false; try { fresh = sessionStorage.getItem('tvs:fresh') === '1' } catch (e) {}
+  const r = await fetch(url, fresh ? {cache:'reload'} : {});
   if (!r.ok) throw new Error(url + ' ' + r.status);
   if (!onProg || !r.body) return r.json();
   const rd = r.body.getReader(); let got = 0; const parts = [];
@@ -327,11 +314,11 @@ function progCard(p, opt = {}) {
   const ch = chOf(p), n = nowMin(), live = p.s <= n && n < p.s + p.d;
   const pct = live ? Math.round((n - p.s) / p.d * 100) : 0;
   const id = pid(p), inList = myList.some(x => x.id === id);
-  return `<div class="p${live ? ' now' : ''}${p.f & 8 ? ' nantes' : ''}">
+  return `<div class="p${live ? ' now' : ''}${isFav(p) ? ' fav' : ''}">
     <div class="t">${hm(p.s)}<small>${opt.day ? esc(fDs.format(new Date(p.s * 60000))) + '<br>' : ''}${dur(p.d)}</small></div>
     <button class="open" data-open="${esc(id)}" style="border:0;background:none;padding:0;text-align:left">
       <h3>${esc(p.t)}</h3>${p.u ? `<div class="s">${esc(p.u)}</div>` : ''}
-      <div class="c"><span class="b">${esc(ch.n)}</span>${badgeCh(ch)}${live ? '<span class="b live">En cours</span>' : isDirect(p) ? '<span class="b live">Direct</span>' : ''}${p.f & 8 ? '<span class="b fcn">Nantes</span>' : ''}${p.k ? `<span class="b">${esc(p.k)}</span>` : ''}</div>
+      <div class="c"><span class="b">${esc(ch.n)}</span>${badgeCh(ch)}${live ? '<span class="b live">En cours</span>' : isDirect(p) ? '<span class="b live">Direct</span>' : ''}${isFav(p) ? '<span class="b fcn">★ Favori</span>' : ''}${p.k ? `<span class="b">${esc(p.k)}</span>` : ''}</div>
       ${live ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
     </button>
     <button class="star" data-star="${esc(id)}" aria-pressed="${inList}" aria-label="Ajouter à ma liste">${inList ? '★' : '☆'}</button>
@@ -358,7 +345,7 @@ function matchCard(m, showDay) {
   const p = m.best, n = nowMin(), live = m.ps.some(isLive), g = CH[p.c].g;
   const msg = g === 'fr' ? '' : g === 'frx' ? 'Pas sur une chaîne française. En français ailleurs :' : g === 'en' ? 'Pas trouvé en français. En anglais sur :' : 'Pas trouvé en français ni en anglais. Ailleurs :';
   const title = p.t.includes('|') ? p.t.split('|').slice(1).join(' ').trim() || p.t : p.t;
-  return `<div class="m${p.f & 8 ? ' nantes' : ''}" ${p.f & 8 ? 'style="border-color:var(--yel)"' : ''}>
+  return `<div class="m${isFav(p) ? ' fav' : ''}" ${p.f & 8 ? 'style="border-color:var(--yel)"' : ''}>
     <div class="hd"><div><div class="time">${showDay ? esc(fDs.format(new Date(m.s * 60000))) + ' · ' : ''}${hm(m.s)} ${live ? '<span class="b live">En cours</span>' : isDirect(p) ? '<span class="b live">Direct</span>' : ''}</div><div class="comp">${esc(compOf(p))}${p.u && !p.t.includes('|') ? ' · ' + esc(p.u) : ''}</div></div>
     <button class="star" data-star="${esc(pid(p))}" aria-pressed="${myList.some(x => x.id === pid(p))}" aria-label="Ajouter à ma liste">${myList.some(x => x.id === pid(p)) ? '★' : '☆'}</button></div>
     <h3 data-open="${esc(pid(p))}">${esc(title)}</h3>
@@ -376,7 +363,7 @@ V.accueil = async () => {
   const footLive = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && p.s <= n + 5 && p.s + p.d > n));
   const footNext = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && p.s > n)).slice(0, 12);
   const otherLive = groupMatches(sp.filter(p => !(p.f & 2) && isMatch(p) && isLive(p) && GORD[CH[p.c].g] <= 1)).slice(0, 8);
-  let html = nantesHero();
+  let html = teamsBlock();
   html += `<div class="sec"><h2>Foot en ce moment</h2><small>${footLive.length} match${footLive.length > 1 ? 's' : ''}</small></div>`;
   html += footLive.length ? `<div class="grid2">${footLive.map(matchCard).join('')}</div>` : `<div class="empty">Aucun match de foot en direct à cette heure dans le guide.</div>`;
   html += `<div class="sec"><h2>Foot à venir</h2><small>prochaines 36 h</small></div>${LEGEND}`;
@@ -390,50 +377,39 @@ V.accueil = async () => {
   html += `<div class="sec"><h2>Ce soir sur la TNT</h2><small>vers 21 h</small></div><div class="grid2">${tnt.map(p => progCard(p)).join('')}</div>`;
   return html;
 };
-function nextFixture() {
+function teamMatches(t, lim) {
   const n = nowMin();
-  return FCN.fixtures.map(f => ({f, m: parisMin(f[0], f[1])})).find(x => x.m + 120 > n);
+  return noReplays(groupMatches(SPORT.filter(p => p.s + p.d > n && (isMatch(p) || isDirect(p)) && teamHit(p, t)))).slice(0, lim);
 }
-function nantesHero() {
-  const nx = nextFixture(), n = nowMin();
-  const inGuide = SPORT.filter(p => (p.f & 8) && p.s + p.d > n).sort((a, b) => a.s - b.s);
-  if (!nx) return '';
-  const [d, h, home, away] = nx.f, dt = new Date(nx.m * 60000);
-  const left = Math.max(0, nx.m - n), dd = Math.floor(left / 1440), hh = Math.floor(left % 1440 / 60), mm = left % 60;
-  const g = home === 'Nantes' ? `<b>Nantes</b> – ${esc(away)}` : `${esc(home)} – <b>Nantes</b>`;
-  return `<section class="hero" aria-label="Prochain match du FC Nantes">
-    <span class="tag">FC Nantes · Ligue 2 BKT</span>
-    <h2>${g}</h2>
-    <div class="meta"><div><span>Date</span>${esc(fD.format(dt))}</div><div><span>Heure prévue</span>${esc(h.replace(':', ' h '))} (à confirmer)</div><div><span>Chaîne</span>beIN SPORTS (payant)</div></div>
-    <div class="cd" id="cd"><div><b>${dd}</b><span>jours</span></div><div><b>${hh}</b><span>heures</span></div><div><b>${mm}</b><span>min</span></div></div>
-    <div class="acts"><button class="btn y" data-ics="next">Ajouter à mon agenda</button><a class="btn" href="#nantes">Calendrier complet</a><button class="btn" data-ask="${esc((home === 'Nantes' ? 'FC Nantes - ' + away : home + ' - FC Nantes') + ' Ligue 2 ' + d)}">Vérifier la diffusion</button></div>
-    <div class="note">${inGuide.length ? `Dans le guide : ${inGuide.slice(0, 2).map(p => esc(CH[p.c].n + ', ' + fDs.format(new Date(p.s * 60000)) + ' ' + hm(p.s) + ' : ' + (p.t.split('|').pop() || p.t).trim())).join(' · ')}.` : 'Ce match n\'est pas encore dans le guide (il couvre 9 jours).'} Toute la Ligue 2 est diffusée par beIN SPORTS jusqu'en 2029, aucun match sur une chaîne gratuite.</div>
-  </section>`;
+function teamsBlock() {
+  if (!myTeams.length) return `<section class="hero"><span class="tag">Mes équipes</span><h2>Suis <b>tes</b> équipes</h2><div class="note">Choisis tes clubs, sélections ou combattants préférés : leurs prochains matchs s'afficheront ici, sur toutes les chaînes.</div><div class="acts"><a class="btn y" href="#equipes">Choisir mes équipes</a></div></section>`;
+  const ms = teamMatches('__fav', 6);
+  return `<div class="sec"><h2>Mes équipes</h2><small>${esc(myTeams.join(', '))}</small><a class="lnk" href="#equipes">Gérer</a></div>` +
+    (ms.length ? `<div class="grid2">${ms.map(m => matchCard(m, true)).join('')}</div>` : `<div class="empty">Aucun match de tes équipes dans les 9 jours du guide.</div>`);
 }
-
-V.nantes = async () => {
-  const n = nowMin(), nx = nextFixture();
-  const inGuide = SPORT.filter(p => (p.f & 8) && p.s + p.d > n).sort((a, b) => a.s - b.s);
-  const other = [];
-  for (const k of META.days) for (const p of (await loadDay(k))) if (!(p.f & 8) && /\bnantes\b|canaris|\bfcn\b/i.test(p.t + ' ' + p.u) && (p.f & 1) && p.s + p.d > n) other.push(p);
-  let html = nantesHero();
-  html += `<div class="sec"><h2>Le FC Nantes dans le guide</h2><small>matchs et rediffusions, toutes chaînes</small></div>`;
-  html += inGuide.length ? `<div class="list">${inGuide.map(p => progCard(p, {day:1})).join('')}</div>` : `<div class="empty">Aucun match du FC Nantes (hommes ou femmes) dans les 9 jours du guide.</div>`;
-  html += `<div class="sec"><h2>Calendrier Ligue 2</h2><small>horaires provisoires, fixés par la LFP quelques semaines avant</small></div>
-  <table class="stack"><thead><tr><th>Date</th><th>Heure</th><th>Match</th><th>Chaîne</th><th></th></tr></thead><tbody>
-  ${FCN.results.map(r => `<tr class="past"><td>${esc(fD.format(new Date(parisMin(r[0], '12:00') * 60000)))}</td><td>Terminé</td><td>${esc(r[1])} ${esc(r[3])} ${esc(r[2])}</td><td>${esc(r[4])}</td><td></td></tr>`).join('')}
-  ${FCN.fixtures.map((f, i) => { const m = parisMin(f[0], f[1]); return `<tr class="${nx && nx.f === f ? 'nextm' : m < n ? 'past' : ''}"><td>${esc(fD.format(new Date(m * 60000)))}</td><td>${esc(f[1].replace(':', ' h '))}</td><td>${f[2] === 'Nantes' ? '<b>Nantes</b> – ' + esc(f[3]) : esc(f[2]) + ' – <b>Nantes</b>'}</td><td>beIN SPORTS</td><td><button class="btn" data-ics="${i}" aria-label="Ajouter à l'agenda">Agenda</button></td></tr>` }).join('')}
-  </tbody></table>
-  <p class="note">Le calendrier vient d'une seule source (foot-direct.com). Les heures exactes et la chaîne beIN SPORTS 1, 2 ou 3 sont annoncées par la LFP environ 3 à 4 semaines avant chaque journée : le guide les affiche dès qu'elles sont publiées. Le FC Nantes est éliminé de la Coupe de France (défaite 3-0 à Versailles le 18 décembre).</p>`;
-  if (other.length) html += `<div class="sec"><h2>Autres clubs nantais à la télé</h2><small>handball, volley…</small></div><div class="list">${other.slice(0, 30).map(p => progCard(p, {day:1})).join('')}</div>`;
-  html += `<div class="sec"><h2>Sources</h2></div><div class="src">${FCN.source.map(s => `<div><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></div>`).join('')}</div>`;
+V.equipes = async () => {
+  const sugg = TEAMS.filter(t => !myTeams.some(x => norm(x) === norm(t))).slice(0, 40);
+  let html = `<div class="sec"><h2>Mes équipes</h2><small>${myTeams.length} favorite${myTeams.length > 1 ? 's' : ''}</small></div>
+  <form id="tf" class="row" style="flex-wrap:nowrap"><input type="search" id="tq" list="teamList2" placeholder="Club, sélection, combattant…" autocomplete="off" aria-label="Ajouter une équipe" enterkeyhint="done"><button class="btn g" type="submit">★ Ajouter</button></form>
+  <datalist id="teamList2">${TEAMS.map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
+  if (!myTeams.length) html += `<div class="empty">Aucune équipe pour l'instant. Tape un nom ci-dessus ou touche une suggestion.</div>`;
+  for (const t of myTeams) {
+    const ms = teamMatches(t, 3);
+    html += `<section class="tcard"><div class="hd"><h3>★ ${esc(t)}</h3><div class="acts"><button class="btn sm" data-seeteam="${esc(t)}">Tout voir</button><button class="btn sm" data-delteam="${esc(t)}" aria-label="Retirer ${esc(t)}">Retirer</button></div></div>
+    ${ms.length ? `<div class="grid2">${ms.map(m => matchCard(m, true)).join('')}</div>` : `<div class="note">Pas de match dans les 9 jours du guide. <button class="btn sm" data-ask="${esc(t + ' prochain match')}">Chercher sur le web</button></div>`}</section>`;
+  }
+  html += `<div class="sec"><h2>Suggestions</h2><small>les plus présentes dans le guide</small></div><div class="chips" style="flex-wrap:wrap">${sugg.map(t => `<button class="chip" data-addfav="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>`;
   return html;
 };
-
+function addTeam(v) {
+  v = (v || '').trim(); if (!v) return toast('Écris d\'abord un nom');
+  if (myTeams.some(x => norm(x) === norm(v))) return toast('Déjà dans tes équipes');
+  myTeams.push(v); store.set('myTeams', myTeams); toast(v + ' ajoutée'); render();
+}
 async function dayList() { return S.day ? (await loadDay(S.day)) : [] }
 /* ---------- Filtres communs (sport, pays, compétition, équipe, langue, chaînes) ---------- */
-const FDEF = {fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', pay:'all', matchOnly:true, liveOnly:false, scope:'day', noRep:true};
-let TEAMS = [], myTeams = store.get('myTeams', ['FC Nantes', 'PSG', 'OM']);
+const FDEF = {fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', pay:'all', matchOnly:true, fWhen:'all', scope:'day', noRep:true};
+let TEAMS = [], myTeams = store.get('myTeams', []);
 const countryOf = p => { const s = p.t + ' ' + p.u + ' ' + p.k + ' ' + (CH[p.c]?.n || ''); for (const [, r, c] of COMPS) if (r.test(s)) return c; return 'Reste du monde' };
 function matchName(p) {
   let s = p.t.includes('|') ? p.t.split('|').slice(1).join(' ').trim() : p.t;
@@ -451,8 +427,10 @@ function buildTeams() {
   TEAMS = [...cnt.values()].sort((a, b) => b.n - a.n).slice(0, 600).map(x => x.t);
 }
 const ALIAS = {'fc nantes':'nantes', 'psg':'paris', 'paris sg':'paris', 'om':'marseille', 'ol':'lyon', 'losc':'lille', 'asse':'saint-etienne', 'rcl':'lens', 'ogcn':'nice'};
+const isFav = p => myTeams.length > 0 && myTeams.some(t => teamHit(p, t));
 function teamHit(p, team) {
   if (!team) return true;
+  if (team === '__fav') return isFav(p);
   let q = norm(team).trim(); q = ALIAS[q] || q.replace(/^(fc|as|rc|ogc|stade|olympique|sl|ac)\s+/, '');
   const s = ' ' + norm(p.t + ' ' + p.u) + ' ';
   return q.split(/\s+/).every(w => new RegExp('[^a-z0-9]' + w.replace(/[^a-z0-9-]/g, '')).test(s));
@@ -464,7 +442,11 @@ function applyFilters(rows, mode, skip) {
     if (mode !== 'foot' && !(p.f & 1)) return false;
     if ((S.scope === 'all' || mode === 'paris' || today) && p.s + p.d <= n) return false;
     if (S.matchOnly && !(isMatch(p) || (mode === 'sport' && isDirect(p)))) return false;
-    if (S.liveOnly && !(isDirect(p) || isLive(p))) return false;
+    if (S.fWhen === 'live' && !isLive(p)) return false;
+    if (/^\d\d:\d\d$/.test(S.fWhen)) {
+      if (S.scope === 'all' || mode === 'paris') { const [h, m] = fT.format(new Date(p.s * 60000)).split(':').map(Number), [H, M] = S.fWhen.split(':').map(Number); if (h * 60 + m < H * 60 + M && p.s + p.d <= parisMin(fK.format(new Date(p.s * 60000)), S.fWhen)) return false }
+      else if (p.s + p.d <= parisMin(`${S.day.slice(0, 4)}-${S.day.slice(4, 6)}-${S.day.slice(6)}`, S.fWhen)) return false;
+    }
     if (S.pay !== 'all' && (S.pay === 'free' ? CH[p.c].pay !== 0 : CH[p.c].pay === 0)) return false;
     if (S.fLang !== 'all' && CH[p.c].g !== S.fLang) return false;
     if (mode !== 'foot' && skip !== 'sport' && S.fSport !== 'Tout' && sportOf(p) !== S.fSport) return false;
@@ -484,29 +466,33 @@ function filterBar(mode, base) {
   const cc = cnt('country', p => p.f & 2 ? countryOf(p) : '-');
   const cp = cnt('comp', p => p.f & 2 ? compOf(p) : '-');
   const opt = (v, l, cur, n) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}${n != null ? ' (' + n + ')' : ''}</option>`;
-  const active = ['fSport', 'fCountry', 'fComp', 'fTeam', 'fLang', 'pay'].filter(k => S[k] !== FDEF[k]).length + (S.liveOnly ? 1 : 0);
+  const active = ['fSport', 'fCountry', 'fComp', 'fTeam', 'fLang', 'pay', 'fWhen'].filter(k => S[k] !== FDEF[k]).length;
   const showFootFilters = mode === 'foot' || S.fSport === 'Football' || S.fSport === 'Tout';
-  return `<div class="chips scroll" aria-label="Mes équipes">${myTeams.map(t => `<button class="chip" data-team="${esc(t)}" aria-pressed="${norm(S.fTeam) === norm(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-team="" aria-pressed="${!S.fTeam}">Toutes les équipes</button></div>
-  <details class="flt" ${active || S.fOpen || window.innerWidth > 900 ? 'open' : ''}><summary>Filtres${active ? ` <span class="b fcn">${active} actif${active > 1 ? 's' : ''}</span>` : ''}</summary>
+  const hours = ['06:00', '09:00', '12:00', '14:00', '16:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
+  return `<section class="flt" aria-label="Filtres">
+  <div class="fhead"><b>Filtres</b>${active ? `<span class="b fcn">${active} actif${active > 1 ? 's' : ''}</span>` : ''}<button class="btn sm" data-fclear="1">Tout effacer</button></div>
+  ${mode !== 'foot' ? `<div class="flab">Sport</div><div class="chips scroll">${['Tout', ...SPORTS.map(x => x[0]), 'Autres'].filter(x => x === 'Tout' || cs[x] || S.fSport === x).map(x => `<button class="chip" data-fsport="${esc(x)}" aria-pressed="${S.fSport === x}">${x === 'Tout' ? 'Tous' : esc(x) + ' ' + (cs[x] || 0)}</button>`).join('')}</div>` : ''}
+  <div class="flab">Quand</div><div class="chips scroll"><button class="chip" data-when="all" aria-pressed="${S.fWhen === 'all'}">${S.scope === 'all' || mode === 'paris' ? 'Tous les horaires' : 'Toute la journée'}</button><button class="chip live" data-when="live" aria-pressed="${S.fWhen === 'live'}">● En direct maintenant</button>${hours.map(h => `<button class="chip" data-when="${h}" aria-pressed="${S.fWhen === h}">Dès ${h.replace(':00', ' h')}</button>`).join('')}</div>
+  <div class="flab">Équipes${myTeams.length ? '' : ' <a href="#equipes" class="lnk">choisir mes favorites</a>'}</div>
+  <div class="chips scroll">${myTeams.length ? `<button class="chip" data-team="__fav" aria-pressed="${S.fTeam === '__fav'}">★ Mes équipes</button>` : ''}${myTeams.map(t => `<button class="chip" data-team="${esc(t)}" aria-pressed="${norm(S.fTeam) === norm(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-team="" aria-pressed="${!S.fTeam}">Toutes</button></div>
+  <div class="tw"><input type="search" id="fTeam" list="teamList" placeholder="Chercher une équipe ou un combattant" value="${S.fTeam === '__fav' ? '' : esc(S.fTeam)}" autocomplete="off" aria-label="Équipe"><button class="star" data-addteam="1" aria-label="Ajouter aux favoris" title="Ajouter aux favoris">${S.fTeam && myTeams.some(t => norm(t) === norm(S.fTeam)) ? '★' : '☆'}</button></div>
   <div class="fgrid">
-    ${mode !== 'foot' ? `<label>Sport<select id="fSport">${opt('Tout', 'Tous les sports', S.fSport)}${[...SPORTS.map(x => x[0]), 'Autres'].filter(x => cs[x] || S.fSport === x).map(x => opt(x, x, S.fSport, cs[x] || 0)).join('')}</select></label>` : ''}
-    ${showFootFilters ? `<label>Pays (championnat)<select id="fCountry">${opt('Tout', 'Tous les pays', S.fCountry)}${COUNTRIES.filter(x => cc[x] || S.fCountry === x).map(x => opt(x, x, S.fCountry, cc[x] || 0)).join('')}</select></label>
+    ${showFootFilters ? `<label>Pays (championnat de foot)<select id="fCountry">${opt('Tout', 'Tous les pays', S.fCountry)}${COUNTRIES.filter(x => cc[x] || S.fCountry === x).map(x => opt(x, x, S.fCountry, cc[x] || 0)).join('')}</select></label>
     <label>Compétition<select id="fComp">${opt('Tout', 'Toutes', S.fComp)}${[...COMPS.map(x => x[0]), 'Autres'].filter(x => cp[x] || S.fComp === x).map(x => opt(x, x, S.fComp, cp[x] || 0)).join('')}</select></label>` : ''}
-    <label>Équipe<span class="tw"><input type="search" id="fTeam" list="teamList" placeholder="Ex. Nantes, Liverpool" value="${esc(S.fTeam)}" autocomplete="off"><button class="star" data-addteam="1" aria-label="Ajouter à mes équipes" title="Ajouter à mes équipes">${myTeams.some(t => norm(t) === norm(S.fTeam)) ? '★' : '☆'}</button></span></label>
     <label>Langue de diffusion<select id="fLang">${opt('all', 'Toutes', S.fLang)}${opt('fr', 'Chaînes françaises', S.fLang)}${opt('frx', 'Francophones hors France', S.fLang)}${opt('en', 'Anglais', S.fLang)}${opt('int', 'Ailleurs', S.fLang)}</select></label>
     <label>Chaînes<select id="payf">${opt('all', 'Gratuites et payantes', S.pay)}${opt('free', 'Gratuites seulement', S.pay)}${opt('pay', 'Payantes / hors TNT', S.pay)}</select></label>
   </div>
-  <div class="row"><label class="tog"><input type="checkbox" id="mo" ${S.matchOnly ? 'checked' : ''}>Matchs seulement</label><label class="tog"><input type="checkbox" id="lo" ${S.liveOnly ? 'checked' : ''}>Direct seulement</label>${mode !== 'paris' ? `<label class="tog"><input type="checkbox" id="norep" ${S.noRep !== false ? 'checked' : ''}>Sans rediffusions</label>` : ''}${mode !== 'paris' ? `<label class="tog"><input type="checkbox" id="scope" ${S.scope === 'all' ? 'checked' : ''}>Tous les jours</label>` : ''}<button class="btn" data-fclear="1">Effacer les filtres</button></div>
-  </details><datalist id="teamList">${TEAMS.map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
+  <div class="row"><label class="tog"><input type="checkbox" id="mo" ${S.matchOnly ? 'checked' : ''}>Matchs et combats seulement</label>${mode !== 'paris' ? `<label class="tog"><input type="checkbox" id="norep" ${S.noRep !== false ? 'checked' : ''}>Sans rediffusions</label><label class="tog"><input type="checkbox" id="scope" ${S.scope === 'all' ? 'checked' : ''}>Tous les jours</label>` : ''}</div>
+  </section><datalist id="teamList">${TEAMS.map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
 }
 async function sportsView(mode) {
-  const all = S.scope === 'all';
-  const base = all ? SPORT : await dayList();
+  const all = S.scope === 'all' && S.fWhen !== 'live';
+  const base = S.fWhen === 'live' ? await loadDay(dkey(Date.now())) : all ? SPORT : await dayList();
   let ms = groupMatches(applyFilters(base, mode));
   if (S.noRep !== false) ms = noReplays(ms);
   const lim = shown || 120;
   const title = mode === 'foot' ? 'Football' : 'Tous les sports';
-  let html = `<div class="sec"><h2>${title}</h2><small>${all ? 'tout le guide' : esc(fD.format(new Date(parseDayKey(S.day))))} · ${ms.length} résultat${ms.length > 1 ? 's' : ''}${S.fTeam ? ' · ' + esc(S.fTeam) : ''}</small></div>${filterBar(mode, base)}${LEGEND}`;
+  let html = `<div class="sec"><h2>${title}</h2><small>${all ? 'tout le guide' : esc(fD.format(new Date(parseDayKey(S.day))))} · ${ms.length} résultat${ms.length > 1 ? 's' : ''}${S.fTeam ? ' · ' + (S.fTeam === '__fav' ? 'mes équipes' : esc(S.fTeam)) : ''}</small></div>${filterBar(mode, base)}${LEGEND}`;
   if (ms.length) html += `<div class="grid2">${ms.slice(0, lim).map(m => matchCard(m, all)).join('')}</div>${ms.length > lim ? `<button class="btn more" data-more="1">Voir plus (${ms.length - lim})</button>` : ''}`;
   else html += `<div class="empty">Rien pour ces filtres${all ? ' dans tout le guide' : ' ce jour-là'}.${S.fTeam ? ` <button class="btn y" data-ask="${esc(S.fTeam + ' prochain match')}">Chercher le prochain match de ${esc(S.fTeam)} sur le web</button>` : ''}${!all ? ' <button class="btn" data-scopeall="1">Chercher sur tous les jours</button>' : ''}</div>`;
   if (META.cover.en && S.day > dkey(META.cover.en * 60000) && !all) html += `<p class="note">Les guides anglais et étrangers couvrent seulement jusqu'au ${esc(fD.format(new Date(Math.min(...[META.cover.en, META.cover.int].filter(Boolean), META.cover.fr) * 60000)))} : au-delà, seules les chaînes francophones sont listées.</p>`;
@@ -539,7 +525,7 @@ function betCard(m) {
     <h3 data-open="${esc(pid(p))}">${esc(name)}</h3>
     <div class="alt">TV : ${esc(CH[p.c].n)}${m.ps.length > 1 ? ` et ${m.ps.length - 1} autre${m.ps.length > 2 ? 's' : ''}` : ''}</div>
     <div class="odds" id="o-${esc(key.replace(/[^\w]/g, '_'))}">${o ? oddsHtml(o, tm) : ''}</div>
-    <div class="acts"><button class="btn${fresh ? '' : ' g'}" data-odds="${esc(key)}" data-name="${esc(name)}" data-when="${esc(fD.format(new Date(m.s * 60000)) + ' ' + hm(m.s))}" data-comp="${esc(p.f & 2 ? compOf(p) : sportOf(p))}">${o ? 'Actualiser les cotes' : 'Voir les cotes'}</button><a class="btn y" href="${WINAMAX}" target="_blank" rel="noopener">Parier sur Winamax</a></div>
+    <div class="acts"><button class="btn${fresh ? '' : ' g'}" data-odds="${esc(key)}" data-name="${esc(name)}" data-at="${esc(fD.format(new Date(m.s * 60000)) + ' ' + hm(m.s))}" data-comp="${esc(p.f & 2 ? compOf(p) : sportOf(p))}">${o ? 'Actualiser les cotes' : 'Voir les cotes'}</button><a class="btn y" href="${WINAMAX}" target="_blank" rel="noopener">Parier sur Winamax</a></div>
   </div>`;
 }
 function oddsHtml(o, tm) {
@@ -557,7 +543,7 @@ async function fetchOdds(btn) {
   if (!sample) { box.innerHTML = '<div class="note">Les cotes se cherchent seulement dans la version Claude de l\'appli : <a href="https://claude.ai/artifact/CB87UE5NbFQ5hvi6LgNtTm" target="_blank" rel="noopener">l\'ouvrir dans Claude</a>.</div>'; return }
   btn.disabled = true; btn.textContent = 'Recherche des cotes…'; box.innerHTML = '<div class="note">Recherche sur le web…</div>';
   const lim = await sample.limits?.().catch(() => ({})) || {};
-  const prompt = `Trouve les cotes 1N2 actuelles du match "${btn.dataset.name}" (${btn.dataset.comp}), prévu le ${btn.dataset.when} heure de Paris. Nous sommes le ${fD.format(new Date())}.
+  const prompt = `Trouve les cotes 1N2 actuelles du match "${btn.dataset.name}" (${btn.dataset.comp}), prévu le ${btn.dataset.at} heure de Paris. Nous sommes le ${fD.format(new Date())}.
 Cherche en priorité la cote Winamax (winamax.fr). Sinon un autre opérateur agréé ANJ en France (Betclic, Unibet, Parions Sport, PMU, Zebet…), sinon un comparateur de cotes, en nommant le bookmaker.
 N'invente aucun chiffre. Si tu ne trouves pas de cote publiée pour ce match précis, mets trouve à false.
 Réponds uniquement en JSON : {"trouve":true|false,"bookmaker":"…","cotes":{"domicile":nombre,"nul":nombre ou null,"exterieur":nombre},"source_nom":"…","source_url":"https://…","remarque":"…"}`;
@@ -624,7 +610,7 @@ V.maliste = async () => {
 V.recherche = async () => {
   let html = `<div class="sec"><h2>Rechercher</h2><small>tous les jours du guide, toutes les chaînes</small></div>
   <form id="sf" class="row" style="flex-wrap:nowrap"><input type="search" id="q" placeholder="Équipe, sport, film, émission…" value="${esc(S.q)}" aria-label="Recherche" enterkeyhint="search"><button class="btn g" type="submit">Chercher</button></form>
-  <div class="chips scroll">${['FC Nantes', 'PSG', 'OM', 'Real Madrid', 'Liverpool', 'Coupe d\'Afrique', 'Ligue des champions', 'Biathlon'].map(x => `<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="res"></div>`;
+  <div class="chips scroll">${['Ligue des champions', 'Premier League', 'UFC', 'Top 14', 'NBA', 'Biathlon', 'Coupe d\'Afrique', 'Tennis'].map(x => `<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="res"></div>`;
   return html;
 };
 async function runSearch() {
@@ -727,11 +713,6 @@ async function saveIcs(events, name) {
   try { await dl.save({filename: name, data}); toast('Fichier agenda prêt : ouvre-le pour l\'ajouter') } catch (e) { if (e?.code !== 'declined') toast('Impossible de créer le fichier') }
 }
 function icsFor(tag) {
-  if (tag === 'next' || /^\d+$/.test(tag)) {
-    const f = tag === 'next' ? nextFixture()?.f : FCN.fixtures[+tag]; if (!f) return;
-    const s = parisMin(f[0], f[1]);
-    return saveIcs([icsEvent('fcn-' + f[0], s, 115, `${f[2]} - ${f[3]} (Ligue 2)`, 'beIN SPORTS', 'Heure provisoire, à vérifier dans le guide quelques jours avant.')], `FC Nantes ${f[0]}.ics`);
-  }
   if (tag === 'list') return saveIcs(myList.map(x => icsEvent(x.id.replace(/[^\w@]/g, ''), x.s, x.d, x.t, x.chn, '')), 'Ma liste TV.ics');
   if (tag.startsWith('p:')) { const p = PIDX.get(tag.slice(2)); if (p) return saveIcs([icsEvent(tag.slice(2).replace(/[^\w@]/g, ''), p.s, p.d, p.t, CH[p.c].n, p.u || '')], 'Programme TV.ics') }
 }
@@ -769,7 +750,7 @@ function go(v) { S.view = v; shown = 0; render(); window.scrollTo(0, 0) }
 function route() { const h = location.hash.slice(1); go(V[h] ? h : 'accueil') }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-odds],[data-team],[data-addteam],[data-fclear],[data-scopeall],[data-mode],[data-open],[data-star],[data-fav],[data-day],[data-chg],[data-cht],[data-chan],[data-more],[data-ask],[data-ics],[data-q],[data-clear],[data-reset],[data-retry]');
+  const t = e.target.closest('[data-odds],[data-when],[data-fsport],[data-addfav],[data-delteam],[data-seeteam],[data-team],[data-addteam],[data-fclear],[data-scopeall],[data-mode],[data-open],[data-star],[data-fav],[data-day],[data-chg],[data-cht],[data-chan],[data-more],[data-ask],[data-ics],[data-q],[data-clear],[data-reset],[data-retry]');
   if (!t) return;
   const d = t.dataset;
   if (d.star) {
@@ -788,8 +769,13 @@ document.addEventListener('click', async e => {
   if (d.fav) { favCh.has(d.fav) ? favCh.delete(d.fav) : favCh.add(d.fav); store.set('favCh', [...favCh]); const on = favCh.has(d.fav); document.querySelectorAll(`[data-fav="${CSS.escape(d.fav)}"]`).forEach(b => { b.setAttribute('aria-pressed', on); b.textContent = b.classList.contains('star') ? (on ? '★' : '☆') : (on ? '★ Favorite' : '☆ Mettre en favorite') }); return }
   if (d.day) { S.day = d.day; shown = 0; return render() }
   if (d.odds) return fetchOdds(t);
+  if (d.when) { S.fWhen = d.when; shown = 0; return render() }
+  if (d.fsport) { S.fSport = d.fsport; if (d.fsport !== 'Tout' && d.fsport !== 'Football') { S.fCountry = 'Tout'; S.fComp = 'Tout' } shown = 0; return render() }
+  if (d.addfav) return addTeam(d.addfav);
+  if (d.delteam) { myTeams = myTeams.filter(x => x !== d.delteam); store.set('myTeams', myTeams); if (S.fTeam === d.delteam) S.fTeam = ''; toast(d.delteam + ' retirée'); return render() }
+  if (d.seeteam) { Object.assign(S, FDEF, {fTeam: d.seeteam, scope: 'all'}); location.hash = 'sport'; return }
   if (d.team != null) { S.fTeam = d.team; shown = 0; if (d.team && S.view === 'foot') S.scope = 'all'; return render() }
-  if (d.addteam) { const v = ($('#fTeam')?.value || '').trim(); if (!v) return toast('Écris d\'abord une équipe'); const i = myTeams.findIndex(x => norm(x) === norm(v)); if (i >= 0) myTeams.splice(i, 1); else myTeams.push(v); store.set('myTeams', myTeams); toast(i >= 0 ? 'Retirée de mes équipes' : 'Ajoutée à mes équipes'); return render() }
+  if (d.addteam) { const v = ($('#fTeam')?.value || '').trim(); if (!v) return toast('Écris d\'abord une équipe dans la case'); const i = myTeams.findIndex(x => norm(x) === norm(v)); if (i >= 0) myTeams.splice(i, 1); else myTeams.push(v); store.set('myTeams', myTeams); toast(i >= 0 ? 'Retirée de mes équipes' : 'Ajoutée à mes équipes'); return render() }
   if (d.fclear) { Object.assign(S, FDEF); shown = 0; return render() }
   if (d.scopeall) { S.scope = 'all'; return render() }
   if (d.mode) { location.hash = d.mode === 'paris' ? 'paris' : (S.view === 'paris' ? 'accueil' : S.view); return }
@@ -801,13 +787,12 @@ document.addEventListener('click', async e => {
   if (d.ics) return icsFor(d.ics);
   if (d.q) { S.q = d.q; $('#q').value = d.q; return runSearch() }
   if (d.clear) { myList = []; store.set('myList', myList); return render() }
-  if (d.reset) { myList = []; favCh = new Set(); store.set('myList', []); store.set('favCh', []); myTeams = ['FC Nantes', 'PSG', 'OM']; store.set('myTeams', myTeams); Object.assign(S, FDEF, {chG:'fr', chT:'all', chQ:'', at:'now', q:''}); toast('Appli remise à zéro'); return render() }
+  if (d.reset) { myList = []; favCh = new Set(); store.set('myList', []); store.set('favCh', []); myTeams = []; store.set('myTeams', myTeams); Object.assign(S, FDEF, {chG:'fr', chT:'all', chQ:'', at:'now', q:''}); toast('Appli remise à zéro'); return render() }
   if (d.retry) return render();
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'mo') { S.matchOnly = t.checked; render() }
-  if (t.id === 'lo') { S.liveOnly = t.checked; render() }
   if (t.id === 'payf') { S.pay = t.value; shown = 0; render() }
   if (['fSport', 'fCountry', 'fComp', 'fLang'].includes(t.id)) { S[t.id] = t.value; if (t.id === 'fCountry') S.fComp = 'Tout'; shown = 0; render() }
   if (t.id === 'norep') { S.noRep = t.checked; shown = 0; render() }
@@ -821,7 +806,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'q') S.q = e.target.value;
   if (e.target.id === 'fTeam' && TEAMS.some(x => x === e.target.value)) { S.fTeam = e.target.value; shown = 0; render() }
 });
-document.addEventListener('submit', e => { if (e.target.id === 'sf') { e.preventDefault(); S.q = $('#q').value; $('#q').blur(); runSearch() } });
+document.addEventListener('submit', e => { if (e.target.id === 'tf') { e.preventDefault(); addTeam($('#tq').value); return } if (e.target.id === 'sf') { e.preventDefault(); S.q = $('#q').value; $('#q').blur(); runSearch() } });
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('flt')) S.fOpen = e.target.open }, true);
 $('#dX').addEventListener('click', () => $('#dlg').close());
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') $('#dlg').close() });
@@ -831,7 +816,28 @@ addEventListener('claude:export', e => {
   const rows = []; document.querySelectorAll('#app .p, #app .m').forEach(el => rows.push({Programme: el.innerText.replace(/\s+/g, ' ').trim()}));
   e.detail.setRows('#app', rows);
 });
-setInterval(() => { if (['accueil', 'nantes'].includes(S.view) && !$('#dlg').open) { const y = scrollY; render().then(() => scrollTo(0, y)) } }, 60000);
+setInterval(() => { if (['accueil', 'equipes'].includes(S.view) || S.fWhen === 'live' && !$('#dlg').open) { const y = scrollY; render().then(() => scrollTo(0, y)) } }, 60000);
+
+/* ---------- Tirer vers le bas et tenir 1,5 s pour mettre à jour ---------- */
+{
+  const box = $('#ptr'), ring = $('#ptrc'), txt = $('#ptrt'), HOLD = 1500, PULL = 70;
+  let y0 = null, armed = false, t0 = 0, raf = 0, done = false;
+  const reset = () => { y0 = null; armed = false; cancelAnimationFrame(raf); if (!done) { box.classList.remove('on'); ring.style.strokeDashoffset = 94.2; txt.textContent = 'Tiens pour mettre à jour' } };
+  const tick = () => {
+    const k = Math.min(1, (performance.now() - t0) / HOLD);
+    ring.style.strokeDashoffset = 94.2 * (1 - k);
+    if (k >= 1) { done = true; txt.textContent = 'Mise à jour…'; try { sessionStorage.setItem('tvs:fresh', '1') } catch (e) {} setTimeout(() => location.reload(), 150); return }
+    raf = requestAnimationFrame(tick);
+  };
+  addEventListener('touchstart', e => { if (done || $('#dlg').open || scrollY > 2 || e.touches.length > 1) return; y0 = e.touches[0].clientY }, {passive: true});
+  addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    if (dy > PULL && !armed) { armed = true; t0 = performance.now(); box.classList.add('on'); raf = requestAnimationFrame(tick) }
+    else if (dy < PULL / 2 && armed) reset();
+  }, {passive: true});
+  addEventListener('touchend', reset); addEventListener('touchcancel', reset);
+}
 
 /* ---------- Démarrage ---------- */
 (async () => {
@@ -844,6 +850,7 @@ setInterval(() => { if (['accueil', 'nantes'].includes(S.view) && !$('#dlg').ope
     const cov = m => fD.format(new Date(m * 60000));
     $('#foot').innerHTML = `Guide mis à jour le ${esc(fD.format(built))} à ${esc(fT.format(built))}. Chaînes françaises et francophones jusqu'au ${esc(cov(META.cover.fr))}, ${META.cover.en ? `anglaises jusqu'au ${esc(cov(META.cover.en))}, ` : ''}${META.cover.int ? `autres pays jusqu'au ${esc(cov(META.cover.int))}.` : ''} ${CH.length} chaînes. Données : <a href="https://xmltvfr.fr/" target="_blank" rel="noopener">xmltvfr.fr</a> et <a href="https://epgshare01.online/" target="_blank" rel="noopener">epgshare01.online</a>. Les horaires peuvent changer au dernier moment.`;
     route();
+    try { if (sessionStorage.getItem('tvs:fresh') === '1') { sessionStorage.removeItem('tvs:fresh'); toast('Programme mis à jour') } } catch (e) {}
   } catch (e) {
     $('#app').innerHTML = `<div class="empty">Le programme n'a pas pu être chargé. Recharge la page.</div>`;
   }
