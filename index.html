@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programme TV Sport</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TV Sport">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#063d22">
+<meta name="claude:search" content="Programme TV complet de toutes les chaînes françaises, gratuites et payantes, avec le sport et le football en priorité et une page dédiée au FC Nantes. On parcourt ce qui passe maintenant, ce soir ou les jours suivants, on filtre par chaîne, discipline ou compétition, et on cherche une équipe. Filtres par sport, pays, compétition et équipe. Un second côté, Paris sportifs, liste les matchs à venir avec des cotes trouvées sur le web et un lien vers Winamax. Guide télé façon Télé 7 Jours ou programme-tv, aux couleurs jaune et vert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0b120e);--card:light-dark(#fff,#142019);--ink:light-dark(#111a14,#eef3ee);--mute:light-dark(#5d6b61,#9db0a3);--line:light-dark(#dde3dc,#243329);--green:#0b6b3a;--deep:#063d22;--yel:#fcd405;--red:#e5383b;--blue:light-dark(#1857b8,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:20}
+.top{display:flex;align-items:center;gap:10px;max-width:1240px;margin:auto}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--yel);display:grid;place-items:center;flex:none}
+.top h1{font-size:28px;flex:1}
+.top h1 span{color:var(--yel)}
+.ibtn{background:rgba(255,255,255,.12);border:0;border-radius:10px;min-width:44px;height:44px;display:grid;place-items:center;color:#fff}
+header .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:1240px;margin:10px auto 0;background:rgba(0,0,0,.25);border-radius:12px;padding:4px}
+header .mode button{border:0;border-radius:9px;min-height:40px;background:none;color:#fff;font-weight:700}
+header .mode button[aria-selected=true]{background:#fff;color:var(--deep)}
+body.bet header{background:#1d1d2b}body.bet .logo{background:#ff2d2d}
+.phero{background:#1d1d2b;color:#fff;border-radius:18px;padding:18px;display:grid;gap:10px}
+.phero h2{font-size:clamp(30px,6vw,46px)}.phero p{margin:0;color:#d7d7e8}.phero .tag{background:#ff2d2d;color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;width:max-content}
+.anj{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;background:var(--card)}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.ogrid div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.ogrid span{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ogrid b{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.flt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.flt summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.fgrid label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.fgrid select,.fgrid input{color:var(--ink);font-weight:400}
+.tw{display:flex;gap:4px;align-items:center}.tw input{flex:1}
+#days{display:flex;gap:6px;max-width:1240px;margin:10px auto 0;padding-bottom:10px}
+#days button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:14px;min-height:40px}
+#days button[aria-pressed=true]{background:var(--yel);color:#111}
+</style>
+<header>
+  <div class="top">
+    <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#063d22" stroke-width="2.2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 2l4 4 4-4"/></svg></div>
+    <h1>Programme <span>TV</span> Sport</h1>
+    <button class="ibtn" id="bSearch" aria-label="Rechercher"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </div>
+  <div class="mode" role="tablist" aria-label="Côté de l'appli"><button role="tab" id="mTV" data-mode="tv">Programme TV</button><button role="tab" id="mBet" data-mode="paris">Paris sportifs</button></div>
+  <div id="days" class="scroll" role="toolbar" aria-label="Jour"></div>
+</header>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;font-size:11.5px;font-weight:600;color:var(--mute);text-decoration:none;min-height:60px;justify-content:center}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current=page]{color:light-dark(var(--green),var(--yel))}
+@media(min-width:900px){nav.tabs{max-width:720px;left:50%;transform:translateX(-50%);bottom:12px;border-radius:16px;border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.15)}}
+main{max-width:1240px;margin:auto;padding:14px 16px 20px}
+.load{padding:40px 0;text-align:center;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;max-width:320px;margin:10px auto}.bar i{display:block;height:100%;background:var(--green);width:0}
+</style>
+<main id="app"><div class="load"><b>Chargement du programme…</b><div class="bar"><i id="lb"></i></div><div id="lt">0 Mo</div></div></main>
+
+<nav class="tabs" aria-label="Rubriques">
+  <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>À la une</a>
+  <a href="#nantes" data-v="nantes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>FC Nantes</a>
+  <a href="#foot" data-v="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Foot</a>
+  <a href="#sport" data-v="sport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Sport</a>
+  <a href="#chaines" data-v="chaines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 2l4 4 4-4"/></svg>Chaînes</a>
+  <a href="#maliste" data-v="maliste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Ma liste</a>
+</nav>
+
+<style>
+.sec{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec h2{font-size:26px}
+.sec small{color:var(--mute);font-size:13px}
+.hero{background:var(--green);color:#fff;border-radius:18px;padding:18px;display:grid;gap:14px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:28px solid rgba(252,212,5,.18)}
+.hero .tag{display:inline-flex;gap:6px;align-items:center;background:var(--yel);color:#111;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;width:max-content}
+.hero h2{font-size:clamp(32px,7vw,52px)}
+.hero h2 b{color:var(--yel);font-weight:700}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+.hero .meta div{display:flex;flex-direction:column}.hero .meta span{font-size:12px;opacity:.8}
+.cd{display:flex;gap:8px}
+.cd div{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;text-align:center;min-width:62px}
+.cd b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--yel)}.cd span{font-size:11px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border:0;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.y{background:var(--yel);color:#111;border-color:transparent}
+.btn.g{background:var(--green);color:#fff;border-color:transparent}
+.hero .btn{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}.hero .btn.y{background:var(--yel);color:#111}
+.note{font-size:13px;color:var(--mute)}
+.hero .note{color:#d8eadf;position:relative;z-index:1}
+.hero a{color:var(--yel)}
+</style>
+
+<style>
+.chips{display:flex;gap:6px;padding:2px 0 8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.row input[type=search]{flex:1;width:auto}.row>.btn,.row>select{flex:none}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:6px 0;min-height:40px}
+.tog input{width:20px;height:20px;accent-color:var(--green)}
+input[type=search],select{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+.list{display:grid;gap:8px}
+.grid2{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:start;text-align:left;width:100%}
+.p .t{font:700 20px/1 "Barlow Condensed",sans-serif}
+.p .t small{display:block;font:500 12px/1.3 Inter,sans-serif;color:var(--mute);margin-top:3px}
+.p h3{font:600 15.5px/1.3 Inter,sans-serif;margin:0}
+.p .s{font-size:13.5px;color:var(--mute);margin-top:2px}
+.p .c{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.p.now{border-color:var(--green);box-shadow:inset 4px 0 0 var(--green)}
+.p.nantes{box-shadow:inset 4px 0 0 var(--yel);border-color:var(--yel)}
+.b{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px;background:light-dark(#eef1ec,#1e2c23);color:var(--ink);white-space:nowrap}
+.b.free{background:light-dark(#d9f2e3,#123d25);color:light-dark(#0b5a31,#9be3b7)}
+.b.pay{background:light-dark(#fde8c8,#3e2c0d);color:light-dark(#7a4a00,#ffcf7a)}
+.b.box{background:light-dark(#e3e9f7,#1b2640);color:light-dark(#22437f,#a9c1ff)}
+.b.live{background:var(--red);color:#fff}
+.b.en{background:light-dark(#e7e1fb,#2a2246);color:light-dark(#4b2fb0,#c6b6ff)}
+.b.int{background:light-dark(#f8e1ea,#40172a);color:light-dark(#99204f,#ffb1cf)}
+.b.fcn{background:var(--yel);color:#111}
+.star{border:0;background:none;min-width:40px;min-height:40px;font-size:20px;color:var(--mute);border-radius:10px}
+.star[aria-pressed=true]{color:#e0a800}
+.prog{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green)}
+.more{display:block;margin:12px auto;width:100%;max-width:360px;justify-content:center}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--mute)}
+.casc{border-radius:14px;padding:12px 14px;background:light-dark(#fff8d6,#2b2508);border:1px solid light-dark(#f0dc7a,#5c4f12);font-size:14px;margin-bottom:10px}
+</style>
+
+<style>
+.m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.m .hd{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.m .time{font:700 22px/1 "Barlow Condensed",sans-serif}
+.m .comp{font-size:12.5px;color:var(--mute);font-weight:600}
+.m h3{font:700 21px/1.1 "Barlow Condensed",sans-serif;cursor:pointer}
+.m .alt{font-size:13px;color:var(--mute)}
+.chans{display:flex;flex-wrap:wrap;gap:6px}
+.chans button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:5px 9px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.fr{background:#2a7de1}.dot.frx{background:#18a058}.dot.en{background:#7b4ddb}.dot.int{background:#d0436f}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute);margin:2px 0 10px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+</style>
+
+<style>
+.ch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center}
+.av{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif;color:#fff;text-align:center;padding:2px;overflow:hidden}
+.ch .nm{font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ch .cur{font-size:14px;margin-top:2px;cursor:pointer}
+.ch .nx{font-size:12.5px;color:var(--mute)}
+.ch .open{border:0;background:none;text-align:left;padding:0;width:100%}
+</style>
+
+<style>
+dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:640px;margin:auto auto 0;background:var(--card);color:var(--ink);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+@media(min-width:700px){dialog{border-radius:20px;margin:auto}}
+.dh{position:sticky;top:0;background:var(--deep);color:#fff;padding:16px 56px 14px 18px}
+.dh h2{font-size:30px}
+.dh .x{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;width:44px;height:44px;font-size:22px}
+.db{padding:14px 18px 22px;display:grid;gap:12px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:14.5px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.ai{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14.5px;white-space:pre-wrap}
+.ai a{color:var(--blue);word-break:break-all}
+.src{font-size:12.5px;color:var(--mute)}
+.src a{color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);font-weight:600}
+tr.past td{color:var(--mute)}
+tr.nextm td{background:light-dark(#fff8d6,#2b2508);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:92vw}
+footer{max-width:1240px;margin:20px auto 0;padding:0 16px 20px;font-size:12.5px;color:var(--mute)}
+footer a{color:var(--blue)}
+</style>
+
+<dialog id="dlg"><div class="dh"><h2 id="dT"></h2><div id="dS" style="font-size:14px;opacity:.85"></div><button class="x" id="dX" aria-label="Fermer">×</button></div><div class="db" id="dB"></div></dialog>
+<footer id="foot"></footer>
+
+<script>
+{
+/* ---------- Données fixes FC Nantes (saison 2026-2027, Ligue 2 BKT) ---------- */
+const FCN = {
+  source: [
+    {t:'Calendrier : foot-direct.com', u:'https://www.foot-direct.com/equipe/fc-nantes'},
+    {t:'Diffuseur Ligue 2 : beIN SPORTS (tv-direct.fr)', u:'https://www.tv-direct.fr/actualites/diffusion-ligue-2-chaines-tv-saison-2026-2027/'},
+    {t:'Offre beIN Régie Ligue 2 2026-2027', u:'https://beinregie.beinsports.com/app/uploads/2026/06/beIN-REGIE-OFFRE-COMMERCIALE-LIGUE-2-BKT-2026-2027.pdf'},
+    {t:'Versailles - Nantes, Coupe de France (fflose.com)', u:'https://fflose.com/le-fc-nantes-realise-un-exploit-que-personne-navait-vu-venir-en-coupe-de-france/'}
+  ],
+  results: [
+    ['2026-12-04','Montpellier','Nantes','1-1','Ligue 2'],
+    ['2026-12-11','Nantes','Annecy','2-2','Ligue 2'],
+    ['2026-12-18','Versailles','Nantes','3-0','Coupe de France (32e, éliminé)']
+  ],
+  // date, heure prévue (provisoire), domicile, extérieur
+  fixtures: [
+    ['2027-01-02','19:00','Dijon','Nantes'],['2027-01-16','14:00','Nantes','Metz'],['2027-01-22','20:00','Dunkerque','Nantes'],
+    ['2027-01-30','14:00','Nantes','Guingamp'],['2027-02-05','20:00','Rodez','Nantes'],['2027-02-12','20:00','Nantes','Boulogne'],
+    ['2027-02-19','20:00','Reims','Nantes'],['2027-02-26','20:00','Nantes','Pau'],['2027-03-05','20:00','Nancy','Nantes'],
+    ['2027-03-12','20:00','Nantes','Saint-Étienne'],['2027-03-19','20:00','Grenoble','Nantes'],['2027-04-02','21:00','Nantes','Sochaux'],
+    ['2027-04-09','21:00','Metz','Nantes'],['2027-04-16','21:00','Red Star','Nantes'],['2027-04-23','21:00','Nantes','Montpellier'],
+    ['2027-04-30','21:00','Clermont','Nantes'],['2027-05-07','21:00','Nantes','Dijon'],['2027-05-14','21:00','Nantes','Laval'],
+    ['2027-05-22','21:00','Annecy','Nantes']
+  ]
+};
+const GRP = {fr:'France', frx:'Francophone', en:'Anglais', int:'Ailleurs'};
+const GORD = {fr:0, frx:1, en:2, int:3};
+const PAY = ['TNT gratuite','Payant','Hors TNT'];
+const PAYC = ['free','pay','box'];
+// nom, motif, pays de la compétition
+const COMPS = [
+  ['Féminin France', /première ligue|premiere ligue|arkema|d1 (arkema|féminine)/i, 'France'], ['Ligue 1', /ligue 1|ligue1/i, 'France'], ['Ligue 2', /ligue 2/i, 'France'], ['Coupe de France', /coupe de france/i, 'France'],
+  ['Ligue des champions', /champions league|ligue des champions|liga de campeones|champions/i, 'Europe'], ['Europa / Conférence', /europa|conference|conférence/i, 'Europe'],
+  ['Premier League', /premier league|\bpl\b|epl/i, 'Angleterre'], ['Coupes anglaises', /fa cup|carabao|efl|championship|wsl/i, 'Angleterre'], ['Liga', /laliga|\bliga\b(?! portugal)|copa del rey/i, 'Espagne'], ['Serie A', /serie a|calcio|coppa italia/i, 'Italie'],
+  ['Bundesliga', /bundesliga|dfb|fu(ss|ß)ball/i, 'Allemagne'], ['Portugal', /liga portugal|primeira|taça/i, 'Portugal'], ['Pays-Bas / Belgique', /eredivisie|jupiler|pro ?league|elevenpro/i, 'Pays-Bas / Belgique'],
+  ['CAN / sélections', /coupe d.afrique|\bcan\b|afcon|africa cup|sélection|amical international|nations/i, 'Sélections'],
+  ['Autres championnats', /s(ü|u)per lig|mls|saudi|roshn|botola|liga mx|brasileir|scottish|premiership/i, 'Reste du monde'], ['Féminin', /féminine|feminine|women|wsl/i, 'Reste du monde']
+];
+const COUNTRIES = ['France', 'Angleterre', 'Espagne', 'Italie', 'Allemagne', 'Portugal', 'Pays-Bas / Belgique', 'Europe', 'Sélections', 'Reste du monde'];
+const SPORTS = [
+  ['Football', /foot|soccer|ligue|premier league|liga|calcio|fu(ss|ß)ball|futebol|fútbol/i], ['Rugby', /rugby|top 14|pro d2|champions cup/i], ['Tennis', /tennis|atp|wta/i],
+  ['Basket', /basket|nba|euroligue|euroleague/i], ['Handball', /handball|starligue/i], ['Cyclisme', /cycl|vélo|tour de/i], ['Sports d\'hiver', /ski|biathlon|luge|patinage|snowboard|saut à/i],
+  ['Sports mécaniques', /formule|f1\b|moto|rallye|auto|nascar|endurance/i], ['Combat', /boxe|boxing|mma|ufc|judo|combat|catch|wrestling|kick/i],
+  ['Golf', /golf/i], ['Athlétisme', /athl/i], ['Volley', /volley/i], ['Hockey', /hockey|nhl/i], ['Fléchettes / billard', /fléchettes|darts|snooker|billard/i],
+  ['Hippisme', /hippisme|course hippique|trot|galop|équitation|racing/i], ['Sports US', /nfl|nba|mlb|baseball|football américain/i], ['E-sport', /e-?sport|eligue/i]
+];
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const TZ = 'Europe/Paris';
+const fT = new Intl.DateTimeFormat('fr-FR', {timeZone:TZ, hour:'2-digit', minute:'2-digit'});
+const fD = new Intl.DateTimeFormat('fr-FR', {timeZone:TZ, weekday:'long', day:'numeric', month:'long'});
+const fDs = new Intl.DateTimeFormat('fr-FR', {timeZone:TZ, weekday:'short', day:'numeric'});
+const fK = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'});
+const fH = new Intl.DateTimeFormat('en-GB', {timeZone:TZ, hour:'2-digit', hourCycle:'h23'});
+const hm = m => fT.format(new Date(m * 60000));
+const dkey = ms => fK.format(new Date(ms)).replace(/-/g, '');
+const nowMin = () => Math.floor(Date.now() / 60000);
+const dur = d => d >= 60 ? `${Math.floor(d / 60)} h ${String(d % 60).padStart(2, '0')}` : `${d} min`;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tvs:' + k); return v ? JSON.parse(v) : d } catch (e) { return d } },
+  set(k, v) { try { localStorage.setItem('tvs:' + k, JSON.stringify(v)) } catch (e) {} }
+};
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600) }
+// minutes d'une heure de Paris donnée pour une date ISO (gère été/hiver)
+function parisMin(dateIso, hhmm) {
+  const [y, mo, d] = dateIso.split('-').map(Number), [h, mi] = hhmm.split(':').map(Number);
+  let t = Date.UTC(y, mo - 1, d, h, mi);
+  for (let i = 0; i < 2; i++) { const p = new Date(t); const s = new Intl.DateTimeFormat('en-GB', {timeZone:TZ, hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(p).split(':').map(Number); t -= ((s[0] - h) * 60 + (s[1] - mi)) * 60000 }
+  return Math.round(t / 60000);
+}
+
+/* ---------- État ---------- */
+const S = Object.assign({view:'accueil', day:null, fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', scope:'day', matchOnly:true, liveOnly:false, chG:'fr', chT:'all', chQ:'', at:'now', q:'', pay:'all'}, window.claude?.hot?.data?.S || {});
+let META = null, SPORT = [], CH = [];
+const DAYS = {};
+let favCh = new Set(store.get('favCh', [])), myList = store.get('myList', []), shown = 0;
+
+/* ---------- Chargement ---------- */
+async function getJSON(url, onProg) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  if (!onProg || !r.body) return r.json();
+  const rd = r.body.getReader(); let got = 0; const parts = [];
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg(got) }
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}
+const prog = n => { const lb = $('#lb'), lt = $('#lt'); if (lb) { lb.style.width = Math.min(100, n / 6e6 * 100) + '%'; lt.textContent = (n / 1e6).toFixed(1) + ' Mo reçus' } };
+async function loadDay(k, p) {
+  if (DAYS[k]) return DAYS[k];
+  if (!META.days.includes(k)) return [];
+  DAYS[k] = getJSON(`data/d${k}.json`, p).then(rows => rows.map(toP)).catch(e => { delete DAYS[k]; throw e });
+  return DAYS[k];
+}
+function toP(r) { return {c:r[0], s:r[1], d:r[2], t:r[3], u:r[4], k:META.cats[r[5]] || '', x:r[6] || '', f:r[7]} }
+function toSP(r) { return {c:r[0], s:r[1], d:r[2], t:r[3], u:r[4], k:META.cats[r[5]] || '', x:'', f:r[6], day:r[7]} }
+
+/* ---------- Helpers programme ---------- */
+const chOf = p => CH[p.c];
+const isLive = p => { const n = nowMin(); return p.s <= n && n < p.s + p.d };
+const isMatch = p => /\s\/\s|\sv\.?\s|\svs\.?\s|\s-\s|\sx\s|\bcontre\b/i.test(p.t + ' ' + p.u) && !/résumé|highlights|magazine|avant-match|after|debrief|retro|classic|best of|show|replay|rewind|preview|review|talk/i.test(p.t + ' ' + p.k);
+const isDirect = p => (p.f & 4) || /\(direct\)|en direct|\blive\b/i.test(p.t + ' ' + p.u);
+const compOf = p => { const s = p.t + ' ' + p.u + ' ' + p.k + ' ' + (CH[p.c]?.n || ''); for (const [n, r] of COMPS) if (r.test(s)) return n; return 'Autres' };
+const sportOf = p => { const s = p.k + ' ' + p.t; for (const [n, r] of SPORTS) if (r.test(s)) return n; return 'Autres' };
+function teamsKey(p) {
+  let s = p.t.includes('|') ? p.t.split('|').pop() : p.t;
+  if (!/\s\/\s|\sv\.?\s|\svs\.?\s|\s-\s|\sx\s/i.test(s) && p.u) s = p.u;
+  s = norm(s).replace(/^(live|en direct|direct)[:\s]*/, '').replace(/\(.*?\)/g, '');
+  const parts = s.split(/\s\/\s|\sv\.?\s|\svs\.?\s|\s-\s|\sx\s|\scontre\s/).map(x => x.trim().replace(/^(fc|rc|as|ac|ss|sl|cf|ssc|ogc|stade|olympique|real|club)\s+/, '').split(/\s+/)[0]).filter(Boolean);
+  return parts.length >= 2 ? parts.slice(0, 2).join('|') : null;
+}
+function badgeCh(ch) {
+  const g = ch.g === 'en' ? '<span class="b en">Anglais</span>' : ch.g === 'int' ? `<span class="b int">${esc(ch.c)}</span>` : ch.g === 'frx' ? `<span class="b">${esc(ch.c)}</span>` : '';
+  return `<span class="b ${PAYC[ch.pay]}">${PAY[ch.pay]}</span>${g}`;
+}
+const COLORS = ['#0b6b3a', '#1857b8', '#b3261e', '#6d3fc0', '#a35c00', '#00707a', '#7b2d57', '#2f4f1f'];
+function avatar(ch) {
+  let h = 0; for (const c of ch.id) h = (h * 31 + c.charCodeAt(0)) | 0;
+  const words = ch.n.replace(/[^\p{L}\p{N}+ ]/gu, ' ').split(/\s+/).filter(Boolean);
+  const lab = ch.n.length <= 6 ? ch.n : (words.length > 1 ? words.slice(0, 3).map(w => /\d/.test(w) ? w : w[0]).join('') : ch.n.slice(0, 4));
+  return `<div class="av" style="background:${COLORS[Math.abs(h) % COLORS.length]}" aria-hidden="true">${esc(lab.slice(0, 6))}</div>`;
+}
+function progCard(p, opt = {}) {
+  const ch = chOf(p), n = nowMin(), live = p.s <= n && n < p.s + p.d;
+  const pct = live ? Math.round((n - p.s) / p.d * 100) : 0;
+  const id = pid(p), inList = myList.some(x => x.id === id);
+  return `<div class="p${live ? ' now' : ''}${p.f & 8 ? ' nantes' : ''}">
+    <div class="t">${hm(p.s)}<small>${opt.day ? esc(fDs.format(new Date(p.s * 60000))) + '<br>' : ''}${dur(p.d)}</small></div>
+    <button class="open" data-open="${esc(id)}" style="border:0;background:none;padding:0;text-align:left">
+      <h3>${esc(p.t)}</h3>${p.u ? `<div class="s">${esc(p.u)}</div>` : ''}
+      <div class="c"><span class="b">${esc(ch.n)}</span>${badgeCh(ch)}${live ? '<span class="b live">En cours</span>' : isDirect(p) ? '<span class="b live">Direct</span>' : ''}${p.f & 8 ? '<span class="b fcn">Nantes</span>' : ''}${p.k ? `<span class="b">${esc(p.k)}</span>` : ''}</div>
+      ${live ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
+    </button>
+    <button class="star" data-star="${esc(id)}" aria-pressed="${inList}" aria-label="Ajouter à ma liste">${inList ? '★' : '☆'}</button>
+  </div>`;
+}
+const PIDX = new Map();
+function pid(p) { const id = CH[p.c].id + '@' + p.s; PIDX.set(id, p); return id }
+
+/* ---------- Regroupement des matchs (cascade France > francophone > anglais > ailleurs) ---------- */
+function groupMatches(list) {
+  const map = new Map();
+  for (const p of list) {
+    const k = teamsKey(p);
+    const key = k ? k + '@' + Math.round(p.s / 20) : 'x' + p.c + '@' + p.s;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(p);
+  }
+  return [...map.values()].map(ps => {
+    ps.sort((a, b) => GORD[CH[a.c].g] - GORD[CH[b.c].g] || CH[a.c].pay - CH[b.c].pay || a.c - b.c);
+    return {ps, s: Math.min(...ps.map(p => p.s)), best: ps[0]};
+  }).sort((a, b) => a.s - b.s);
+}
+function matchCard(m, showDay) {
+  const p = m.best, n = nowMin(), live = m.ps.some(isLive), g = CH[p.c].g;
+  const msg = g === 'fr' ? '' : g === 'frx' ? 'Pas sur une chaîne française. En français ailleurs :' : g === 'en' ? 'Pas trouvé en français. En anglais sur :' : 'Pas trouvé en français ni en anglais. Ailleurs :';
+  const title = p.t.includes('|') ? p.t.split('|').slice(1).join(' ').trim() || p.t : p.t;
+  return `<div class="m${p.f & 8 ? ' nantes' : ''}" ${p.f & 8 ? 'style="border-color:var(--yel)"' : ''}>
+    <div class="hd"><div><div class="time">${showDay ? esc(fDs.format(new Date(m.s * 60000))) + ' · ' : ''}${hm(m.s)} ${live ? '<span class="b live">En cours</span>' : isDirect(p) ? '<span class="b live">Direct</span>' : ''}</div><div class="comp">${esc(compOf(p))}${p.u && !p.t.includes('|') ? ' · ' + esc(p.u) : ''}</div></div>
+    <button class="star" data-star="${esc(pid(p))}" aria-pressed="${myList.some(x => x.id === pid(p))}" aria-label="Ajouter à ma liste">${myList.some(x => x.id === pid(p)) ? '★' : '☆'}</button></div>
+    <h3 data-open="${esc(pid(p))}">${esc(title)}</h3>
+    ${msg ? `<div class="alt">${msg}</div>` : ''}
+    <div class="chans">${m.ps.slice(0, 8).map(q => `<button data-open="${esc(pid(q))}"><i class="dot ${CH[q.c].g}"></i>${esc(CH[q.c].n)}${CH[q.c].pay === 0 ? ' · gratuit' : ''}</button>`).join('')}${m.ps.length > 8 ? `<span class="b">+${m.ps.length - 8}</span>` : ''}</div>
+  </div>`;
+}
+const LEGEND = `<div class="legend"><span><i class="dot fr"></i>France</span><span><i class="dot frx"></i>Francophone (Belgique, Suisse, Afrique…)</span><span><i class="dot en"></i>Anglais</span><span><i class="dot int"></i>Ailleurs</span></div>`;
+
+/* ---------- Vues ---------- */
+const V = {};
+V.accueil = async () => {
+  const today = dkey(Date.now()), n = nowMin();
+  const sp = SPORT.filter(p => p.s + p.d > n && p.s < n + 36 * 60);
+  const footLive = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && p.s <= n + 5 && p.s + p.d > n));
+  const footNext = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && p.s > n)).slice(0, 12);
+  const otherLive = groupMatches(sp.filter(p => !(p.f & 2) && isMatch(p) && isLive(p) && GORD[CH[p.c].g] <= 1)).slice(0, 8);
+  let html = nantesHero();
+  html += `<div class="sec"><h2>Foot en ce moment</h2><small>${footLive.length} match${footLive.length > 1 ? 's' : ''}</small></div>`;
+  html += footLive.length ? `<div class="grid2">${footLive.map(matchCard).join('')}</div>` : `<div class="empty">Aucun match de foot en direct à cette heure dans le guide.</div>`;
+  html += `<div class="sec"><h2>Foot à venir</h2><small>prochaines 36 h</small></div>${LEGEND}`;
+  html += footNext.length ? `<div class="grid2">${footNext.map(matchCard).join('')}</div>` : `<div class="empty">Pas de match annoncé dans les 36 prochaines heures.</div>`;
+  html += `<p><a class="btn" href="#foot">Tous les matchs de foot</a></p>`;
+  if (otherLive.length) html += `<div class="sec"><h2>Autres sports en cours</h2></div><div class="grid2">${otherLive.map(matchCard).join('')}</div>`;
+  // Ce soir TNT
+  const rows = await loadDay(today);
+  const prime = parisMin(fK.format(new Date()), '21:05');
+  const tnt = CH.map((c, i) => [c, i]).filter(([c]) => c.num).map(([c, i]) => rows.filter(p => p.c === i && p.s <= prime + 30 && p.s + p.d > prime).sort((a, b) => Math.abs(a.s - prime) - Math.abs(b.s - prime))[0]).filter(Boolean);
+  html += `<div class="sec"><h2>Ce soir sur la TNT</h2><small>vers 21 h</small></div><div class="grid2">${tnt.map(p => progCard(p)).join('')}</div>`;
+  return html;
+};
+function nextFixture() {
+  const n = nowMin();
+  return FCN.fixtures.map(f => ({f, m: parisMin(f[0], f[1])})).find(x => x.m + 120 > n);
+}
+function nantesHero() {
+  const nx = nextFixture(), n = nowMin();
+  const inGuide = SPORT.filter(p => (p.f & 8) && p.s + p.d > n).sort((a, b) => a.s - b.s);
+  if (!nx) return '';
+  const [d, h, home, away] = nx.f, dt = new Date(nx.m * 60000);
+  const left = Math.max(0, nx.m - n), dd = Math.floor(left / 1440), hh = Math.floor(left % 1440 / 60), mm = left % 60;
+  const g = home === 'Nantes' ? `<b>Nantes</b> – ${esc(away)}` : `${esc(home)} – <b>Nantes</b>`;
+  return `<section class="hero" aria-label="Prochain match du FC Nantes">
+    <span class="tag">FC Nantes · Ligue 2 BKT</span>
+    <h2>${g}</h2>
+    <div class="meta"><div><span>Date</span>${esc(fD.format(dt))}</div><div><span>Heure prévue</span>${esc(h.replace(':', ' h '))} (à confirmer)</div><div><span>Chaîne</span>beIN SPORTS (payant)</div></div>
+    <div class="cd" id="cd"><div><b>${dd}</b><span>jours</span></div><div><b>${hh}</b><span>heures</span></div><div><b>${mm}</b><span>min</span></div></div>
+    <div class="acts"><button class="btn y" data-ics="next">Ajouter à mon agenda</button><a class="btn" href="#nantes">Calendrier complet</a><button class="btn" data-ask="${esc((home === 'Nantes' ? 'FC Nantes - ' + away : home + ' - FC Nantes') + ' Ligue 2 ' + d)}">Vérifier la diffusion</button></div>
+    <div class="note">${inGuide.length ? `Dans le guide : ${inGuide.slice(0, 2).map(p => esc(CH[p.c].n + ', ' + fDs.format(new Date(p.s * 60000)) + ' ' + hm(p.s) + ' : ' + (p.t.split('|').pop() || p.t).trim())).join(' · ')}.` : 'Ce match n\'est pas encore dans le guide (il couvre 9 jours).'} Toute la Ligue 2 est diffusée par beIN SPORTS jusqu'en 2029, aucun match sur une chaîne gratuite.</div>
+  </section>`;
+}
+
+V.nantes = async () => {
+  const n = nowMin(), nx = nextFixture();
+  const inGuide = SPORT.filter(p => (p.f & 8) && p.s + p.d > n).sort((a, b) => a.s - b.s);
+  const other = [];
+  for (const k of META.days) for (const p of (await loadDay(k))) if (!(p.f & 8) && /\bnantes\b|canaris|\bfcn\b/i.test(p.t + ' ' + p.u) && (p.f & 1) && p.s + p.d > n) other.push(p);
+  let html = nantesHero();
+  html += `<div class="sec"><h2>Le FC Nantes dans le guide</h2><small>matchs et rediffusions, toutes chaînes</small></div>`;
+  html += inGuide.length ? `<div class="list">${inGuide.map(p => progCard(p, {day:1})).join('')}</div>` : `<div class="empty">Aucun match du FC Nantes (hommes ou femmes) dans les 9 jours du guide.</div>`;
+  html += `<div class="sec"><h2>Calendrier Ligue 2</h2><small>horaires provisoires, fixés par la LFP quelques semaines avant</small></div>
+  <table class="stack"><thead><tr><th>Date</th><th>Heure</th><th>Match</th><th>Chaîne</th><th></th></tr></thead><tbody>
+  ${FCN.results.map(r => `<tr class="past"><td>${esc(fD.format(new Date(parisMin(r[0], '12:00') * 60000)))}</td><td>Terminé</td><td>${esc(r[1])} ${esc(r[3])} ${esc(r[2])}</td><td>${esc(r[4])}</td><td></td></tr>`).join('')}
+  ${FCN.fixtures.map((f, i) => { const m = parisMin(f[0], f[1]); return `<tr class="${nx && nx.f === f ? 'nextm' : m < n ? 'past' : ''}"><td>${esc(fD.format(new Date(m * 60000)))}</td><td>${esc(f[1].replace(':', ' h '))}</td><td>${f[2] === 'Nantes' ? '<b>Nantes</b> – ' + esc(f[3]) : esc(f[2]) + ' – <b>Nantes</b>'}</td><td>beIN SPORTS</td><td><button class="btn" data-ics="${i}" aria-label="Ajouter à l'agenda">Agenda</button></td></tr>` }).join('')}
+  </tbody></table>
+  <p class="note">Le calendrier vient d'une seule source (foot-direct.com). Les heures exactes et la chaîne beIN SPORTS 1, 2 ou 3 sont annoncées par la LFP environ 3 à 4 semaines avant chaque journée : le guide les affiche dès qu'elles sont publiées. Le FC Nantes est éliminé de la Coupe de France (défaite 3-0 à Versailles le 18 décembre).</p>`;
+  if (other.length) html += `<div class="sec"><h2>Autres clubs nantais à la télé</h2><small>handball, volley…</small></div><div class="list">${other.slice(0, 30).map(p => progCard(p, {day:1})).join('')}</div>`;
+  html += `<div class="sec"><h2>Sources</h2></div><div class="src">${FCN.source.map(s => `<div><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></div>`).join('')}</div>`;
+  return html;
+};
+
+async function dayList() { return S.day ? (await loadDay(S.day)) : [] }
+/* ---------- Filtres communs (sport, pays, compétition, équipe, langue, chaînes) ---------- */
+const FDEF = {fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', pay:'all', matchOnly:true, liveOnly:false, scope:'day', noRep:true};
+let TEAMS = [], myTeams = store.get('myTeams', ['FC Nantes', 'PSG', 'OM']);
+const countryOf = p => { const s = p.t + ' ' + p.u + ' ' + p.k + ' ' + (CH[p.c]?.n || ''); for (const [, r, c] of COMPS) if (r.test(s)) return c; return 'Reste du monde' };
+function matchName(p) {
+  let s = p.t.includes('|') ? p.t.split('|').slice(1).join(' ').trim() : p.t;
+  if (!/\s\/\s|\sv\.?\s|\svs\.?\s|\s-\s|\sx\s/i.test(s) && p.u) s = p.u;
+  return s.replace(/^(live|en direct|direct)\s*[:\-]?\s*/i, '').replace(/^[^:]{2,40}:\s*/, '').replace(/\(.*?\)/g, '').trim();
+}
+function teamsOf(p) {
+  const s = matchName(p).replace(/^.*?\s-\s(?=.*\s(x|v|vs|\/)\s)/i, '');
+  const parts = s.split(/\s\/\s|\sv\.?\s|\svs\.?\s|\s-\s|\sx\s|\scontre\s/i).map(x => x.replace(/[.,;].*$/, '').trim());
+  return parts.length === 2 ? parts.filter(x => x.length > 1 && x.length < 36 && !/\d{2}/.test(x)) : [];
+}
+function buildTeams() {
+  const cnt = new Map();
+  for (const p of SPORT) if (isMatch(p)) for (const t of teamsOf(p)) { const k = norm(t); const v = cnt.get(k) || {t, n:0}; v.n++; cnt.set(k, v) }
+  TEAMS = [...cnt.values()].sort((a, b) => b.n - a.n).slice(0, 600).map(x => x.t);
+}
+const ALIAS = {'fc nantes':'nantes', 'psg':'paris', 'paris sg':'paris', 'om':'marseille', 'ol':'lyon', 'losc':'lille', 'asse':'saint-etienne', 'rcl':'lens', 'ogcn':'nice'};
+function teamHit(p, team) {
+  if (!team) return true;
+  let q = norm(team).trim(); q = ALIAS[q] || q.replace(/^(fc|as|rc|ogc|stade|olympique|sl|ac)\s+/, '');
+  const s = ' ' + norm(p.t + ' ' + p.u) + ' ';
+  return q.split(/\s+/).every(w => new RegExp('[^a-z0-9]' + w.replace(/[^a-z0-9-]/g, '')).test(s));
+}
+function applyFilters(rows, mode, skip) {
+  const n = nowMin(), today = S.day === dkey(Date.now());
+  return rows.filter(p => {
+    if (mode === 'foot' && !(p.f & 2)) return false;
+    if (mode !== 'foot' && !(p.f & 1)) return false;
+    if ((S.scope === 'all' || mode === 'paris' || today) && p.s + p.d <= n) return false;
+    if (S.matchOnly && !(isMatch(p) || (mode === 'sport' && isDirect(p)))) return false;
+    if (S.liveOnly && !(isDirect(p) || isLive(p))) return false;
+    if (S.pay !== 'all' && (S.pay === 'free' ? CH[p.c].pay !== 0 : CH[p.c].pay === 0)) return false;
+    if (S.fLang !== 'all' && CH[p.c].g !== S.fLang) return false;
+    if (mode !== 'foot' && skip !== 'sport' && S.fSport !== 'Tout' && sportOf(p) !== S.fSport) return false;
+    const foot = p.f & 2;
+    if (skip !== 'country' && S.fCountry !== 'Tout' && !(foot && countryOf(p) === S.fCountry)) return false;
+    if (skip !== 'comp' && S.fComp !== 'Tout' && !(foot && compOf(p) === S.fComp)) return false;
+    return teamHit(p, S.fTeam);
+  });
+}
+function noReplays(ms) {
+  const seen = new Set();
+  return ms.filter(m => { const k = teamsKey(m.best); if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true });
+}
+function filterBar(mode, base) {
+  const cnt = (key, fn) => { const c = {}; applyFilters(base, mode, key).forEach(p => { const k = fn(p); c[k] = (c[k] || 0) + 1 }); return c };
+  const cs = mode !== 'foot' ? cnt('sport', sportOf) : {};
+  const cc = cnt('country', p => p.f & 2 ? countryOf(p) : '-');
+  const cp = cnt('comp', p => p.f & 2 ? compOf(p) : '-');
+  const opt = (v, l, cur, n) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}${n != null ? ' (' + n + ')' : ''}</option>`;
+  const active = ['fSport', 'fCountry', 'fComp', 'fTeam', 'fLang', 'pay'].filter(k => S[k] !== FDEF[k]).length + (S.liveOnly ? 1 : 0);
+  const showFootFilters = mode === 'foot' || S.fSport === 'Football' || S.fSport === 'Tout';
+  return `<div class="chips scroll" aria-label="Mes équipes">${myTeams.map(t => `<button class="chip" data-team="${esc(t)}" aria-pressed="${norm(S.fTeam) === norm(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-team="" aria-pressed="${!S.fTeam}">Toutes les équipes</button></div>
+  <details class="flt" ${active || S.fOpen || window.innerWidth > 900 ? 'open' : ''}><summary>Filtres${active ? ` <span class="b fcn">${active} actif${active > 1 ? 's' : ''}</span>` : ''}</summary>
+  <div class="fgrid">
+    ${mode !== 'foot' ? `<label>Sport<select id="fSport">${opt('Tout', 'Tous les sports', S.fSport)}${[...SPORTS.map(x => x[0]), 'Autres'].filter(x => cs[x] || S.fSport === x).map(x => opt(x, x, S.fSport, cs[x] || 0)).join('')}</select></label>` : ''}
+    ${showFootFilters ? `<label>Pays (championnat)<select id="fCountry">${opt('Tout', 'Tous les pays', S.fCountry)}${COUNTRIES.filter(x => cc[x] || S.fCountry === x).map(x => opt(x, x, S.fCountry, cc[x] || 0)).join('')}</select></label>
+    <label>Compétition<select id="fComp">${opt('Tout', 'Toutes', S.fComp)}${[...COMPS.map(x => x[0]), 'Autres'].filter(x => cp[x] || S.fComp === x).map(x => opt(x, x, S.fComp, cp[x] || 0)).join('')}</select></label>` : ''}
+    <label>Équipe<span class="tw"><input type="search" id="fTeam" list="teamList" placeholder="Ex. Nantes, Liverpool" value="${esc(S.fTeam)}" autocomplete="off"><button class="star" data-addteam="1" aria-label="Ajouter à mes équipes" title="Ajouter à mes équipes">${myTeams.some(t => norm(t) === norm(S.fTeam)) ? '★' : '☆'}</button></span></label>
+    <label>Langue de diffusion<select id="fLang">${opt('all', 'Toutes', S.fLang)}${opt('fr', 'Chaînes françaises', S.fLang)}${opt('frx', 'Francophones hors France', S.fLang)}${opt('en', 'Anglais', S.fLang)}${opt('int', 'Ailleurs', S.fLang)}</select></label>
+    <label>Chaînes<select id="payf">${opt('all', 'Gratuites et payantes', S.pay)}${opt('free', 'Gratuites seulement', S.pay)}${opt('pay', 'Payantes / hors TNT', S.pay)}</select></label>
+  </div>
+  <div class="row"><label class="tog"><input type="checkbox" id="mo" ${S.matchOnly ? 'checked' : ''}>Matchs seulement</label><label class="tog"><input type="checkbox" id="lo" ${S.liveOnly ? 'checked' : ''}>Direct seulement</label>${mode !== 'paris' ? `<label class="tog"><input type="checkbox" id="norep" ${S.noRep !== false ? 'checked' : ''}>Sans rediffusions</label>` : ''}${mode !== 'paris' ? `<label class="tog"><input type="checkbox" id="scope" ${S.scope === 'all' ? 'checked' : ''}>Tous les jours</label>` : ''}<button class="btn" data-fclear="1">Effacer les filtres</button></div>
+  </details><datalist id="teamList">${TEAMS.map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
+}
+async function sportsView(mode) {
+  const all = S.scope === 'all';
+  const base = all ? SPORT : await dayList();
+  let ms = groupMatches(applyFilters(base, mode));
+  if (S.noRep !== false) ms = noReplays(ms);
+  const lim = shown || 120;
+  const title = mode === 'foot' ? 'Football' : 'Tous les sports';
+  let html = `<div class="sec"><h2>${title}</h2><small>${all ? 'tout le guide' : esc(fD.format(new Date(parseDayKey(S.day))))} · ${ms.length} résultat${ms.length > 1 ? 's' : ''}${S.fTeam ? ' · ' + esc(S.fTeam) : ''}</small></div>${filterBar(mode, base)}${LEGEND}`;
+  if (ms.length) html += `<div class="grid2">${ms.slice(0, lim).map(m => matchCard(m, all)).join('')}</div>${ms.length > lim ? `<button class="btn more" data-more="1">Voir plus (${ms.length - lim})</button>` : ''}`;
+  else html += `<div class="empty">Rien pour ces filtres${all ? ' dans tout le guide' : ' ce jour-là'}.${S.fTeam ? ` <button class="btn y" data-ask="${esc(S.fTeam + ' prochain match')}">Chercher le prochain match de ${esc(S.fTeam)} sur le web</button>` : ''}${!all ? ' <button class="btn" data-scopeall="1">Chercher sur tous les jours</button>' : ''}</div>`;
+  if (META.cover.en && S.day > dkey(META.cover.en * 60000) && !all) html += `<p class="note">Les guides anglais et étrangers couvrent seulement jusqu'au ${esc(fD.format(new Date(Math.min(...[META.cover.en, META.cover.int].filter(Boolean), META.cover.fr) * 60000)))} : au-delà, seules les chaînes francophones sont listées.</p>`;
+  return html;
+}
+V.foot = () => sportsView('foot');
+V.sport = () => sportsView('sport');
+function parseDayKey(k) { return parisMin(`${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6)}`, '12:00') * 60000 }
+
+/* ---------- Côté paris sportifs ---------- */
+const ANJ = `<div class="anj"><b>Jouer comporte des risques : endettement, isolement, dépendance.</b> Pour être aidé, appelle Joueurs Info Service au <b>09 74 75 13 13</b> (appel non surtaxé, 7 j/7 de 8 h à 2 h). Interdit aux moins de 18 ans.</div>`;
+const WINAMAX = 'https://www.winamax.fr/paris-sportifs';
+let ODDS = store.get('odds', {});
+V.paris = async () => {
+  const n = nowMin();
+  const base = SPORT.filter(p => p.s > n - 100 && p.s < n + 8 * 1440);
+  const ms = noReplays(groupMatches(applyFilters(base, 'paris')));
+  const lim = shown || 60;
+  let html = `<section class="phero"><span class="tag">Paris sportifs</span><h2>Les matchs, les cotes, Winamax</h2><p>Choisis un match, regarde les cotes trouvées sur le web, puis parie directement sur Winamax avec ton compte.</p><a class="btn y" href="${WINAMAX}" target="_blank" rel="noopener">Ouvrir Winamax</a></section>${ANJ}`;
+  html += `<div class="sec"><h2>Matchs à parier</h2><small>${ms.length} sur 8 jours</small></div>${filterBar('paris', base)}`;
+  html += ms.length ? `<div class="grid2">${ms.slice(0, lim).map(betCard).join('')}</div>${ms.length > lim ? `<button class="btn more" data-more="1">Voir plus (${ms.length - lim})</button>` : ''}` : `<div class="empty">Aucun match pour ces filtres dans le guide.</div>`;
+  html += `<p class="note">Les cotes affichées ici viennent d'une recherche sur le web au moment où tu touches le bouton. Elles changent sans arrêt : la seule cote qui compte est celle que Winamax t'affiche au moment de valider ton pari.</p>`;
+  return html;
+};
+function betCard(m) {
+  const p = m.best, key = CH[p.c].id + '@' + m.s, o = ODDS[key];
+  const name = matchName(p), tm = teamsOf(p);
+  const fresh = o && Date.now() - o.at < 3 * 3600e3;
+  return `<div class="m"><div class="hd"><div><div class="time">${esc(fDs.format(new Date(m.s * 60000)))} · ${hm(m.s)} ${m.ps.some(isLive) ? '<span class="b live">En cours</span>' : ''}</div><div class="comp">${esc(p.f & 2 ? compOf(p) + ' · ' + countryOf(p) : sportOf(p))}</div></div></div>
+    <h3 data-open="${esc(pid(p))}">${esc(name)}</h3>
+    <div class="alt">TV : ${esc(CH[p.c].n)}${m.ps.length > 1 ? ` et ${m.ps.length - 1} autre${m.ps.length > 2 ? 's' : ''}` : ''}</div>
+    <div class="odds" id="o-${esc(key.replace(/[^\w]/g, '_'))}">${o ? oddsHtml(o, tm) : ''}</div>
+    <div class="acts"><button class="btn${fresh ? '' : ' g'}" data-odds="${esc(key)}" data-name="${esc(name)}" data-when="${esc(fD.format(new Date(m.s * 60000)) + ' ' + hm(m.s))}" data-comp="${esc(p.f & 2 ? compOf(p) : sportOf(p))}">${o ? 'Actualiser les cotes' : 'Voir les cotes'}</button><a class="btn y" href="${WINAMAX}" target="_blank" rel="noopener">Parier sur Winamax</a></div>
+  </div>`;
+}
+function oddsHtml(o, tm) {
+  if (o.err) return `<div class="note">${esc(o.err)}</div>`;
+  if (!o.trouve) return `<div class="note">Cotes introuvables sur le web pour ce match${o.remarque ? ' : ' + esc(o.remarque) : ''}.</div>`;
+  const c = o.cotes || {}, fmt = v => typeof v === 'number' && isFinite(v) ? v.toFixed(2).replace('.', ',') : '–';
+  const cells = [[tm[0] || '1', c.domicile], ...(c.nul != null ? [['Nul', c.nul]] : []), [tm[1] || '2', c.exterieur]];
+  const src = /^https:\/\//.test(o.source_url || '') ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener">${esc(o.source_nom || 'source')}</a>` : 'source non fournie';
+  return `<div class="ogrid">${cells.map(([l, v]) => `<div><span>${esc(l)}</span><b>${fmt(v)}</b></div>`).join('')}</div>
+    <div class="src">${esc(o.bookmaker || 'Bookmaker inconnu')} · relevé le ${esc(new Date(o.at).toLocaleString('fr-FR', {timeZone:TZ, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}))} · ${src}${o.bookmaker && !/winamax/i.test(o.bookmaker) ? ' · <b>cote Winamax non trouvée</b>' : ''}</div>`;
+}
+async function fetchOdds(btn) {
+  const key = btn.dataset.odds, box = document.getElementById('o-' + key.replace(/[^\w]/g, '_'));
+  const sample = await window.claude?.use?.('sample').catch(() => null);
+  if (!sample) { box.innerHTML = '<div class="note">Les cotes se cherchent seulement dans la version Claude de l\'appli : <a href="https://claude.ai/artifact/CB87UE5NbFQ5hvi6LgNtTm" target="_blank" rel="noopener">l\'ouvrir dans Claude</a>.</div>'; return }
+  btn.disabled = true; btn.textContent = 'Recherche des cotes…'; box.innerHTML = '<div class="note">Recherche sur le web…</div>';
+  const lim = await sample.limits?.().catch(() => ({})) || {};
+  const prompt = `Trouve les cotes 1N2 actuelles du match "${btn.dataset.name}" (${btn.dataset.comp}), prévu le ${btn.dataset.when} heure de Paris. Nous sommes le ${fD.format(new Date())}.
+Cherche en priorité la cote Winamax (winamax.fr). Sinon un autre opérateur agréé ANJ en France (Betclic, Unibet, Parions Sport, PMU, Zebet…), sinon un comparateur de cotes, en nommant le bookmaker.
+N'invente aucun chiffre. Si tu ne trouves pas de cote publiée pour ce match précis, mets trouve à false.
+Réponds uniquement en JSON : {"trouve":true|false,"bookmaker":"…","cotes":{"domicile":nombre,"nul":nombre ou null,"exterieur":nombre},"source_nom":"…","source_url":"https://…","remarque":"…"}`;
+  try {
+    const o = await sample.json(prompt, Object.assign({modelTier:'default'}, lim.webSearch ? {webSearch:true} : {}));
+    if (!o || typeof o !== 'object') throw new Error('vide');
+    if (!lim.webSearch) { o.trouve = false; o.remarque = 'recherche web indisponible ici' }
+    o.at = Date.now(); ODDS[key] = o;
+  } catch (e) {
+    ODDS[key] = {at: Date.now(), err: e?.code === 'rate_limited' ? 'Trop de demandes : réessaie dans une minute.' : e?.code === 'not_granted' ? 'Recherche refusée.' : 'La recherche des cotes a échoué.'};
+  }
+  const keep = Object.entries(ODDS).filter(([, v]) => Date.now() - v.at < 2 * 86400e3); ODDS = Object.fromEntries(keep); store.set('odds', ODDS);
+  const p = PIDX.get(key); box.innerHTML = oddsHtml(ODDS[key], p ? teamsOf(p) : []);
+  btn.disabled = false; btn.textContent = 'Actualiser les cotes'; btn.classList.remove('g');
+}
+
+V.chaines = async () => {
+  const rows = await dayList();
+  const isToday = S.day === dkey(Date.now());
+  let t = isToday && S.at === 'now' ? nowMin() : parisMin(`${S.day.slice(0, 4)}-${S.day.slice(4, 6)}-${S.day.slice(6)}`, S.at === 'now' ? '21:05' : S.at);
+  const by = new Map(); for (const p of rows) { if (!by.has(p.c)) by.set(p.c, []); by.get(p.c).push(p) }
+  const q = norm(S.chQ);
+  let chs = CH.map((c, i) => ({c, i})).filter(({c, i}) => by.has(i) &&
+    (S.chG === 'fav' ? favCh.has(c.id) : S.chG === 'all' || c.g === S.chG) &&
+    (S.chT === 'all' || (S.chT === 'free' && c.pay === 0) || (S.chT === 'pay' && c.pay === 1) || (S.chT === 'box' && c.pay === 2) || (S.chT === 'sport' && c.sp)) &&
+    (!q || norm(c.n).includes(q) || norm(c.c).includes(q)));
+  chs.sort((a, b) => (favCh.has(b.c.id) - favCh.has(a.c.id)) || a.i - b.i);
+  const lim = shown || 60;
+  const hours = ['now', '06:00', '09:00', '12:00', '14:00', '17:00', '19:00', '20:00', '21:05', '23:00'];
+  let html = `<div class="sec"><h2>Chaînes</h2><small>${chs.length} chaînes · ${S.at === 'now' && isToday ? 'maintenant' : 'à ' + hm(t)}</small></div>
+  <div class="chips scroll">${[['fr', 'France'], ['fav', '★ Favorites'], ['frx', 'Francophones'], ['en', 'Anglaises'], ['int', 'Ailleurs'], ['all', 'Toutes']].map(([k, l]) => `<button class="chip" data-chg="${k}" aria-pressed="${S.chG === k}">${l}</button>`).join('')}</div>
+  <div class="chips scroll">${[['all', 'Tous types'], ['free', 'TNT gratuite'], ['pay', 'Payantes'], ['box', 'Hors TNT'], ['sport', 'Chaînes sport']].map(([k, l]) => `<button class="chip" data-cht="${k}" aria-pressed="${S.chT === k}">${l}</button>`).join('')}</div>
+  <div class="row" style="flex-wrap:nowrap"><input type="search" id="chq" placeholder="Nom de chaîne ou pays" value="${esc(S.chQ)}" aria-label="Chercher une chaîne"><select id="at" aria-label="Heure" style="width:auto">${hours.map(h => `<option value="${h}" ${S.at === h ? 'selected' : ''}>${h === 'now' ? (isToday ? 'Maintenant' : '21 h') : h.replace(':', ' h ')}</option>`).join('')}</select></div>
+  <div class="list">`;
+  html += chs.slice(0, lim).map(({c, i}) => {
+    const ps = by.get(i), k = ps.findIndex(p => p.s <= t && t < p.s + p.d), cur = ps[k], nx = ps[k + 1] || (k < 0 ? ps.find(p => p.s > t) : null);
+    const pct = cur ? Math.round((t - cur.s) / cur.d * 100) : 0;
+    return `<div class="ch">${avatar(c)}<div><div class="nm">${c.num ? `<span class="b">${Math.floor(c.num)}</span>` : ''}${esc(c.n)} ${badgeCh(c)}</div>
+      ${cur ? `<div class="cur" data-open="${esc(pid(cur))}"><b>${hm(cur.s)}</b> ${esc(cur.t)}</div><div class="prog"><i style="width:${pct}%"></i></div>` : '<div class="cur note">Pas d\'information à cette heure</div>'}
+      ${nx ? `<div class="nx" data-open="${esc(pid(nx))}">Ensuite ${hm(nx.s)} · ${esc(nx.t)}</div>` : ''}
+      <button class="btn" style="margin-top:6px;min-height:36px;padding:6px 10px;font-size:13px" data-chan="${i}">Programme du jour</button></div>
+      <button class="star" data-fav="${esc(c.id)}" aria-pressed="${favCh.has(c.id)}" aria-label="Chaîne favorite">${favCh.has(c.id) ? '★' : '☆'}</button></div>`;
+  }).join('');
+  html += `</div>${chs.length > lim ? `<button class="btn more" data-more="1">Voir plus (${chs.length - lim})</button>` : ''}`;
+  if (!chs.length) html += `<div class="empty">${S.chG === 'fav' ? 'Pas encore de chaîne favorite : touche ☆ à côté d\'une chaîne.' : 'Aucune chaîne pour ce filtre.'}</div>`;
+  return html;
+};
+
+V.maliste = async () => {
+  const n = nowMin();
+  myList = myList.filter(x => x.s + x.d > n - 60 * 24);
+  store.set('myList', myList);
+  const fav = CH.filter(c => favCh.has(c.id));
+  let html = `<div class="sec"><h2>Ma liste</h2><small>${myList.length} programme${myList.length > 1 ? 's' : ''}</small></div>`;
+  if (myList.length) {
+    html += `<div class="acts" style="margin-bottom:10px"><button class="btn g" data-ics="list">Tout ajouter à mon agenda (.ics)</button><button class="btn" data-clear="1">Vider la liste</button></div><div class="list">`;
+    html += myList.sort((a, b) => a.s - b.s).map(x => { const p = PIDX.get(x.id) || x; const ci = CH.findIndex(c => c.id === x.ch); return ci < 0 ? '' : progCard(Object.assign({c: ci, f: 0, k: '', u: '', x: ''}, p, {c: ci}), {day:1}) }).join('') + '</div>';
+  } else html += `<div class="empty">Touche ☆ sur un programme ou un match pour le garder ici et l'envoyer dans ton agenda.</div>`;
+  html += `<div class="sec"><h2>Chaînes favorites</h2></div>` + (fav.length ? `<div class="chips" style="flex-wrap:wrap">${fav.map(c => `<button class="chip" data-chan="${CH.indexOf(c)}">${esc(c.n)}</button>`).join('')}</div>` : `<div class="empty">Aucune pour l'instant (rubrique Chaînes, bouton ☆).</div>`);
+  html += `<div class="sec"><h2>Réglages</h2></div><div class="row"><button class="btn" data-reset="1">Remettre l'appli à zéro</button></div><p class="note">La liste et les favoris restent sur cet appareil.</p>`;
+  return html;
+};
+
+V.recherche = async () => {
+  let html = `<div class="sec"><h2>Rechercher</h2><small>tous les jours du guide, toutes les chaînes</small></div>
+  <form id="sf" class="row" style="flex-wrap:nowrap"><input type="search" id="q" placeholder="Équipe, sport, film, émission…" value="${esc(S.q)}" aria-label="Recherche" enterkeyhint="search"><button class="btn g" type="submit">Chercher</button></form>
+  <div class="chips scroll">${['FC Nantes', 'PSG', 'OM', 'Real Madrid', 'Liverpool', 'Coupe d\'Afrique', 'Ligue des champions', 'Biathlon'].map(x => `<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="res"></div>`;
+  return html;
+};
+async function runSearch() {
+  const box = $('#res'); if (!box) return;
+  const q = norm(S.q).trim(); if (q.length < 2) { box.innerHTML = ''; return }
+  const terms = q.replace(/^fc /, '').split(/\s+/);
+  box.innerHTML = '<div class="load">Recherche dans tout le guide…</div>';
+  const n = nowMin(), found = [];
+  for (const k of META.days) for (const p of (await loadDay(k))) { if (p.s + p.d < n) continue; const s = norm(p.t + ' ' + p.u + ' ' + p.k); if (terms.every(t => s.includes(t))) found.push(p) }
+  found.sort((a, b) => GORD[CH[a.c].g] - GORD[CH[b.c].g] || a.s - b.s);
+  const by = {fr: [], frx: [], en: [], int: []}; found.forEach(p => by[CH[p.c].g].push(p));
+  let html = '';
+  const firstG = ['fr', 'frx', 'en', 'int'].find(g => by[g].length);
+  if (!found.length) html += `<div class="casc"><b>Rien trouvé dans le guide</b> (France, francophones, anglais, ailleurs), sur 9 jours. Tu peux lancer une recherche sur le web : en français d'abord, puis en anglais, puis ailleurs.</div>`;
+  else if (firstG !== 'fr') html += `<div class="casc"><b>Pas trouvé sur une chaîne française.</b> ${firstG === 'frx' ? 'Diffusé en français hors de France :' : firstG === 'en' ? 'Diffusé en anglais :' : 'Diffusé à l\'étranger :'}</div>`;
+  html += `<div class="row"><button class="btn y" data-ask="${esc(S.q)}">Chercher qui diffuse « ${esc(S.q)} » sur le web</button></div>`;
+  for (const g of ['fr', 'frx', 'en', 'int']) if (by[g].length) html += `<div class="sec"><h2 style="font-size:22px"><i class="dot ${g}" style="display:inline-block;width:12px;height:12px"></i> ${GRP[g]}</h2><small>${by[g].length} résultat${by[g].length > 1 ? 's' : ''}</small></div><div class="list">${by[g].slice(0, 60).map(p => progCard(p, {day:1})).join('')}</div>${by[g].length > 60 ? `<p class="note">${by[g].length - 60} autres : précise ta recherche.</p>` : ''}`;
+  box.innerHTML = html;
+}
+
+/* ---------- Détail d'un programme ---------- */
+async function openProg(id) {
+  const p = PIDX.get(id); if (!p) return;
+  const ch = CH[p.c];
+  let full = p;
+  if (!p.x) { const rows = await loadDay(dkey(p.s * 60000)).catch(() => []); full = rows.find(r => r.c === p.c && r.s === p.s) || p }
+  $('#dT').textContent = full.t;
+  $('#dS').textContent = `${ch.n} · ${fD.format(new Date(full.s * 60000))} · ${hm(full.s)} – ${hm(full.s + full.d)}`;
+  const same = [];
+  const key = teamsKey(full);
+  if (full.f & 1) for (const q of SPORT) if (!(q.c === full.c && q.s === full.s) && q.s + q.d > nowMin() && (key ? teamsKey(q) === key && Math.abs(q.s - full.s) < 30 : q.t === full.t)) same.push(q);
+  same.sort((a, b) => GORD[CH[a.c].g] - GORD[CH[b.c].g] || a.s - b.s);
+  const inList = myList.some(x => x.id === id);
+  $('#dB').innerHTML = `${full.u ? `<div><b>${esc(full.u)}</b></div>` : ''}
+    <dl class="kv"><dt>Chaîne</dt><dd>${esc(ch.n)} ${badgeCh(ch)}</dd><dt>Pays / langue</dt><dd>${esc(ch.c)} · ${GRP[ch.g]}</dd><dt>Durée</dt><dd>${dur(full.d)}</dd>${full.k ? `<dt>Genre</dt><dd>${esc(full.k)}</dd>` : ''}${full.f & 2 ? `<dt>Compétition</dt><dd>${esc(compOf(full))}</dd>` : ''}</dl>
+    ${full.x ? `<p style="margin:0">${esc(full.x)}</p>` : ''}
+    <div class="acts"><button class="btn y" data-star="${esc(id)}" aria-pressed="${inList}">${inList ? '★ Dans ma liste' : '☆ Ajouter à ma liste'}</button><button class="btn" data-ics="p:${esc(id)}">Agenda (.ics)</button><button class="btn" data-chan="${p.c}">Programme de la chaîne</button>${full.f & 1 ? `<button class="btn" data-ask="${esc((full.t.split('|').pop() || full.t).trim() + ' ' + fDs.format(new Date(full.s * 60000)))}">Autres diffusions (web)</button>` : ''}</div>
+    ${same.length ? `<div><b>Aussi diffusé sur</b><div class="chans" style="margin-top:6px">${same.slice(0, 20).map(q => `<button data-open="${esc(pid(q))}"><i class="dot ${CH[q.c].g}"></i>${esc(CH[q.c].n)} · ${hm(q.s)}</button>`).join('')}</div></div>` : ''}`;
+  showDlg();
+}
+async function openChan(i) {
+  const ch = CH[i], rows = (await dayList()).filter(p => p.c === i);
+  $('#dT').textContent = ch.n;
+  $('#dS').textContent = `${ch.c} · ${PAY[ch.pay]} · ${fD.format(new Date(parseDayKey(S.day)))}`;
+  $('#dB').innerHTML = `<div class="acts"><button class="btn" data-fav="${esc(ch.id)}" aria-pressed="${favCh.has(ch.id)}">${favCh.has(ch.id) ? '★ Favorite' : '☆ Mettre en favorite'}</button></div><div class="list">${rows.map(p => progCard(p)).join('') || '<div class="empty">Pas de programme ce jour-là.</div>'}</div>`;
+  showDlg();
+  const cur = $('#dB .p.now'); if (cur) cur.scrollIntoView({block:'center'});
+}
+function showDlg() { const d = $('#dlg'); if (!d.open) d.showModal(); d.scrollTop = 0 }
+
+/* ---------- Recherche web avec Claude (cascade français > anglais > ailleurs) ---------- */
+async function askWeb(what) {
+  $('#dT').textContent = 'Qui diffuse ?';
+  $('#dS').textContent = what;
+  $('#dB').innerHTML = `<div class="ai" id="aiT">Recherche en cours sur le web…</div><div class="src" id="aiS"></div>`;
+  showDlg();
+  const sample = await window.claude?.use?.('sample').catch(() => null);
+  if (!sample) { $('#aiT').innerHTML = 'La recherche sur le web marche seulement dans la version Claude de l\'appli : <a href="https://claude.ai/artifact/CB87UE5NbFQ5hvi6LgNtTm" target="_blank" rel="noopener">l\'ouvrir dans Claude</a>.'; return }
+  const lim = await sample.limits?.().catch(() => ({})) || {};
+  const prompt = `Tu es un guide TV. Nous sommes le ${fD.format(new Date())} (heure de Paris). L'utilisateur cherche la diffusion TV de : "${what}".
+Cherche dans cet ordre strict :
+1) une chaîne en français en France (gratuite ou payante, y compris plateformes comme Ligue 1+, DAZN, Prime Video) ;
+2) si rien en France : une chaîne en français ailleurs (Belgique, Suisse, Canada, Afrique) ;
+3) si rien en français : une chaîne en anglais (Royaume-Uni, Irlande, États-Unis, beIN MENA anglais…) ;
+4) sinon : toute autre chaîne dans le monde.
+N'invente rien. Si tu ne trouves pas de source fiable, dis-le.
+Réponds en français simple, sans tiret long, au format :
+Événement : …
+Date et heure (Paris) : …
+En français : chaîne(s), gratuit ou payant
+En anglais : … (seulement si rien en français ou si utile)
+Ailleurs : … (seulement si rien en français ni en anglais)
+Fiabilité : sûre / à confirmer, avec la raison.`;
+  try {
+    const opts = {modelTier:'default', onText: ({text}) => { $('#aiT').textContent = text }};
+    if (lim.webSearch) opts.webSearch = true;
+    const r = await sample(prompt, opts);
+    $('#aiT').textContent = r.text;
+    const src = (r.sources || []).filter(s => /^https:\/\//.test(s.url));
+    $('#aiS').innerHTML = src.length ? '<b>Sources</b><br>' + src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join('<br>') : (lim.webSearch ? 'Aucune source renvoyée : réponse à vérifier.' : 'Recherche web indisponible : réponse sans source, à vérifier.');
+  } catch (e) {
+    $('#aiT').textContent = e?.code === 'rate_limited' ? 'Trop de demandes, réessaie dans une minute.' : e?.code === 'not_granted' ? 'Recherche refusée. Autorise la recherche pour l\'utiliser.' : 'La recherche a échoué. Réessaie plus tard.';
+  }
+}
+
+/* ---------- Agenda .ics ---------- */
+function icsDate(min) { return new Date(min * 60000).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '') }
+function icsEvent(uid, s, d, title, loc, desc) {
+  const e = t => String(t || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  return `BEGIN:VEVENT\r\nUID:${uid}@programme-tv-sport\r\nDTSTAMP:${icsDate(nowMin())}\r\nDTSTART:${icsDate(s)}\r\nDTEND:${icsDate(s + d)}\r\nSUMMARY:${e(title)}\r\nLOCATION:${e(loc)}\r\nDESCRIPTION:${e(desc)}\r\nBEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(title)}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+}
+async function saveIcs(events, name) {
+  const data = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Programme TV Sport//FR\r\nCALSCALE:GREGORIAN\r\n${events.join('')}END:VCALENDAR\r\n`;
+  const dl = await window.claude?.use?.('downloads').catch(() => null);
+  if (!dl) {
+    const url = URL.createObjectURL(new Blob([data], {type:'text/calendar'}));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000); toast('Fichier agenda créé : ouvre-le pour l\'ajouter'); return
+  }
+  try { await dl.save({filename: name, data}); toast('Fichier agenda prêt : ouvre-le pour l\'ajouter') } catch (e) { if (e?.code !== 'declined') toast('Impossible de créer le fichier') }
+}
+function icsFor(tag) {
+  if (tag === 'next' || /^\d+$/.test(tag)) {
+    const f = tag === 'next' ? nextFixture()?.f : FCN.fixtures[+tag]; if (!f) return;
+    const s = parisMin(f[0], f[1]);
+    return saveIcs([icsEvent('fcn-' + f[0], s, 115, `${f[2]} - ${f[3]} (Ligue 2)`, 'beIN SPORTS', 'Heure provisoire, à vérifier dans le guide quelques jours avant.')], `FC Nantes ${f[0]}.ics`);
+  }
+  if (tag === 'list') return saveIcs(myList.map(x => icsEvent(x.id.replace(/[^\w@]/g, ''), x.s, x.d, x.t, x.chn, '')), 'Ma liste TV.ics');
+  if (tag.startsWith('p:')) { const p = PIDX.get(tag.slice(2)); if (p) return saveIcs([icsEvent(tag.slice(2).replace(/[^\w@]/g, ''), p.s, p.d, p.t, CH[p.c].n, p.u || '')], 'Programme TV.ics') }
+}
+
+/* ---------- Rendu et navigation ---------- */
+function renderDays() {
+  const show = ['foot', 'sport', 'chaines'].includes(S.view);
+  $('#days').style.display = show ? 'flex' : 'none';
+  const today = dkey(Date.now());
+  $('#days').innerHTML = META.days.filter(k => k >= today).map(k => `<button data-day="${k}" aria-pressed="${S.day === k}">${k === today ? 'Aujourd\'hui' : esc(fDs.format(new Date(parseDayKey(k))))}</button>`).join('');
+}
+let renderId = 0;
+async function render() {
+  const id = ++renderId, today = dkey(Date.now());
+  if (!S.day || S.day < today || !META.days.includes(S.day)) S.day = META.days.includes(today) ? today : META.days[0];
+  document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === S.view ? 'page' : 'false'));
+  $('#mTV').setAttribute('aria-selected', S.view !== 'paris'); $('#mBet').setAttribute('aria-selected', S.view === 'paris');
+  document.body.classList.toggle('bet', S.view === 'paris');
+  renderDays();
+  const app = $('#app');
+  if (!DAYS[S.day] || DAYS[S.day] instanceof Promise) app.innerHTML = `<div class="load"><b>Chargement…</b><div class="bar"><i id="lb"></i></div><div id="lt"></div></div>`;
+  try {
+    await loadDay(S.day, prog);
+    const html = await (V[S.view] || V.accueil)();
+    if (id !== renderId) return;
+    app.innerHTML = html;
+    if (S.view === 'recherche') { runSearch(); if (!S.q) $('#q')?.focus() }
+  } catch (e) {
+    if (id !== renderId) return;
+    app.innerHTML = `<div class="empty">Le programme n'a pas pu être chargé. Vérifie la connexion puis <button class="btn" data-retry="1">réessaie</button>.</div>`;
+  }
+  window.claude?.hot?.snapshot?.(() => ({S}));
+}
+function go(v) { S.view = v; shown = 0; render(); window.scrollTo(0, 0) }
+function route() { const h = location.hash.slice(1); go(V[h] ? h : 'accueil') }
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-odds],[data-team],[data-addteam],[data-fclear],[data-scopeall],[data-mode],[data-open],[data-star],[data-fav],[data-day],[data-chg],[data-cht],[data-chan],[data-more],[data-ask],[data-ics],[data-q],[data-clear],[data-reset],[data-retry]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.star) {
+    e.stopPropagation();
+    const p = PIDX.get(d.star); if (!p) return;
+    const i = myList.findIndex(x => x.id === d.star);
+    if (i >= 0) myList.splice(i, 1); else myList.push({id: d.star, ch: CH[p.c].id, chn: CH[p.c].n, s: p.s, d: p.d, t: p.t, u: p.u});
+    store.set('myList', myList);
+    const on = i < 0;
+    document.querySelectorAll(`[data-star="${CSS.escape(d.star)}"]`).forEach(b => { b.setAttribute('aria-pressed', on); b.textContent = b.classList.contains('star') ? (on ? '★' : '☆') : (on ? '★ Dans ma liste' : '☆ Ajouter à ma liste') });
+    toast(on ? 'Ajouté à ma liste' : 'Retiré de ma liste');
+    if (S.view === 'maliste' && !on) render();
+    return;
+  }
+  if (d.open) return openProg(d.open);
+  if (d.fav) { favCh.has(d.fav) ? favCh.delete(d.fav) : favCh.add(d.fav); store.set('favCh', [...favCh]); const on = favCh.has(d.fav); document.querySelectorAll(`[data-fav="${CSS.escape(d.fav)}"]`).forEach(b => { b.setAttribute('aria-pressed', on); b.textContent = b.classList.contains('star') ? (on ? '★' : '☆') : (on ? '★ Favorite' : '☆ Mettre en favorite') }); return }
+  if (d.day) { S.day = d.day; shown = 0; return render() }
+  if (d.odds) return fetchOdds(t);
+  if (d.team != null) { S.fTeam = d.team; shown = 0; if (d.team && S.view === 'foot') S.scope = 'all'; return render() }
+  if (d.addteam) { const v = ($('#fTeam')?.value || '').trim(); if (!v) return toast('Écris d\'abord une équipe'); const i = myTeams.findIndex(x => norm(x) === norm(v)); if (i >= 0) myTeams.splice(i, 1); else myTeams.push(v); store.set('myTeams', myTeams); toast(i >= 0 ? 'Retirée de mes équipes' : 'Ajoutée à mes équipes'); return render() }
+  if (d.fclear) { Object.assign(S, FDEF); shown = 0; return render() }
+  if (d.scopeall) { S.scope = 'all'; return render() }
+  if (d.mode) { location.hash = d.mode === 'paris' ? 'paris' : (S.view === 'paris' ? 'accueil' : S.view); return }
+  if (d.chg) { S.chG = d.chg; shown = 0; return render() }
+  if (d.cht) { S.chT = d.cht; shown = 0; return render() }
+  if (d.chan) return openChan(+d.chan);
+  if (d.more) { shown = (shown || (S.view === 'chaines' ? 60 : 120)) + 120; const y = scrollY; await render(); scrollTo(0, y); return }
+  if (d.ask) return askWeb(d.ask);
+  if (d.ics) return icsFor(d.ics);
+  if (d.q) { S.q = d.q; $('#q').value = d.q; return runSearch() }
+  if (d.clear) { myList = []; store.set('myList', myList); return render() }
+  if (d.reset) { myList = []; favCh = new Set(); store.set('myList', []); store.set('favCh', []); myTeams = ['FC Nantes', 'PSG', 'OM']; store.set('myTeams', myTeams); Object.assign(S, FDEF, {chG:'fr', chT:'all', chQ:'', at:'now', q:''}); toast('Appli remise à zéro'); return render() }
+  if (d.retry) return render();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'mo') { S.matchOnly = t.checked; render() }
+  if (t.id === 'lo') { S.liveOnly = t.checked; render() }
+  if (t.id === 'payf') { S.pay = t.value; shown = 0; render() }
+  if (['fSport', 'fCountry', 'fComp', 'fLang'].includes(t.id)) { S[t.id] = t.value; if (t.id === 'fCountry') S.fComp = 'Tout'; shown = 0; render() }
+  if (t.id === 'norep') { S.noRep = t.checked; shown = 0; render() }
+  if (t.id === 'scope') { S.scope = t.checked ? 'all' : 'day'; shown = 0; render() }
+  if (t.id === 'fTeam') { S.fTeam = t.value.trim(); shown = 0; render() }
+  if (t.id === 'at') { S.at = t.value; render() }
+});
+let qT;
+document.addEventListener('input', e => {
+  if (e.target.id === 'chq') { S.chQ = e.target.value; clearTimeout(qT); qT = setTimeout(async () => { const pos = e.target.selectionStart; await render(); const i = $('#chq'); if (i) { i.focus(); i.setSelectionRange(pos, pos) } }, 250) }
+  if (e.target.id === 'q') S.q = e.target.value;
+  if (e.target.id === 'fTeam' && TEAMS.some(x => x === e.target.value)) { S.fTeam = e.target.value; shown = 0; render() }
+});
+document.addEventListener('submit', e => { if (e.target.id === 'sf') { e.preventDefault(); S.q = $('#q').value; $('#q').blur(); runSearch() } });
+document.addEventListener('toggle', e => { if (e.target.classList?.contains('flt')) S.fOpen = e.target.open }, true);
+$('#dX').addEventListener('click', () => $('#dlg').close());
+$('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') $('#dlg').close() });
+$('#bSearch').addEventListener('click', () => { location.hash = 'recherche' });
+addEventListener('hashchange', route);
+addEventListener('claude:export', e => {
+  const rows = []; document.querySelectorAll('#app .p, #app .m').forEach(el => rows.push({Programme: el.innerText.replace(/\s+/g, ' ').trim()}));
+  e.detail.setRows('#app', rows);
+});
+setInterval(() => { if (['accueil', 'nantes'].includes(S.view) && !$('#dlg').open) { const y = scrollY; render().then(() => scrollTo(0, y)) } }, 60000);
+
+/* ---------- Démarrage ---------- */
+(async () => {
+  try {
+    META = await getJSON('data/meta.json');
+    CH = META.ch;
+    SPORT = (await getJSON('data/sport.json', prog)).map(toSP);
+    buildTeams();
+    const built = new Date(META.built);
+    const cov = m => fD.format(new Date(m * 60000));
+    $('#foot').innerHTML = `Guide mis à jour le ${esc(fD.format(built))} à ${esc(fT.format(built))}. Chaînes françaises et francophones jusqu'au ${esc(cov(META.cover.fr))}, ${META.cover.en ? `anglaises jusqu'au ${esc(cov(META.cover.en))}, ` : ''}${META.cover.int ? `autres pays jusqu'au ${esc(cov(META.cover.int))}.` : ''} ${CH.length} chaînes. Données : <a href="https://xmltvfr.fr/" target="_blank" rel="noopener">xmltvfr.fr</a> et <a href="https://epgshare01.online/" target="_blank" rel="noopener">epgshare01.online</a>. Les horaires peuvent changer au dernier moment.`;
+    route();
+  } catch (e) {
+    $('#app').innerHTML = `<div class="empty">Le programme n'a pas pu être chargé. Recharge la page.</div>`;
+  }
+})();
+}
+</script>
+</body>
+</html>

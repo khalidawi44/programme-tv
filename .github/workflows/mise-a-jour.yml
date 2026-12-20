@@ -1,0 +1,60 @@
+name: Mise à jour du programme
+
+on:
+  schedule:
+    - cron: '30 3 * * *'   # chaque nuit, 4 h 30 à Paris (heure d'hiver)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Télécharger les guides TV
+        run: |
+          mkdir -p src
+          curl -fsSL --retry 3 -o src/xmltv.xml.gz https://xmltvfr.fr/xmltv/xmltv.xml.gz
+          gunzip -f src/xmltv.xml.gz
+          for f in UK1 BEIN1 ES1 IT1 DE1 PT1; do
+            if curl -fsSL --retry 3 -o src/epg_ripper_$f.xml.gz https://epgshare01.online/epgshare01/epg_ripper_$f.xml.gz; then
+              gunzip -f src/epg_ripper_$f.xml.gz
+            else
+              echo "Guide $f indisponible, ignoré"
+            fi
+          done
+      - name: Construire les données
+        run: |
+          mkdir -p site/data
+          python build.py src site/data
+          cp index.html manifest.webmanifest apple-touch-icon.png favicon.ico icon-192.png icon-512.png site/
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
