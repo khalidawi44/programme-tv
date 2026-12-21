@@ -120,6 +120,7 @@ def parse(path, grp, keep_chan=None, sport_only=False, lang_from_id=False):
             if sport_only and not is_sport:
                 el.clear(); continue
             live = bool(LIVE_RE.search(title + ' ' + sub))
+            prev = el.find('previously-shown') is not None
             nantes = bool(NANTES_RE.search(txt + ' ' + desc) and (is_foot or 'Football' in cats) and not NOT_FOOT.search(txt))
             g = grp
             if lang_from_id and grp == 'int' and re.search(r'ENGLISH|_EN\.bein$', cid) and 'ENGLISH' in cid:
@@ -132,7 +133,7 @@ def parse(path, grp, keep_chan=None, sport_only=False, lang_from_id=False):
                 if sport_only:
                     el.clear(); continue
             flags = (1 if is_sport else 0) | (2 if is_foot else 0) | (4 if live else 0) | (8 if nantes else 0)
-            progs.append((key, int(st.timestamp() // 60), int((sp - st).total_seconds() // 60), title, sub, cat, desc, flags))
+            progs.append([key, int(st.timestamp() // 60), int((sp - st).total_seconds() // 60), title, sub, cat, desc, flags, prev])
             el.clear()
 
 def fr_keep(cid, name):
@@ -159,6 +160,116 @@ INT_SPORT = re.compile(r'dazn|laliga|movistar\.(deportes|liga|plus)|m\+\.laliga|
                        r'sportdigital|rai\.[123]\b|rai\.sport|canal\+\.sport|sporting|benfica|eleven', re.I)
 for f in ['ES1', 'IT1', 'DE1', 'PT1']:
     parse(os.path.join(SRC, f'epg_ripper_{f}.xml'), 'int', lambda c, n: bool(INT_SPORT.search(c)) and 'golf' not in c.lower(), sport_only=True)
+
+# ---------- Direct ou rediffusion ----------
+# 1) on croise avec les vrais horaires des matchs (live.json + résultats de foot.json) ;
+# 2) sinon on lit les mentions explicites (« direct », « live », « rediffusion », saison passée…) ;
+# 3) sinon on ne décide pas (statut inconnu).
+GENERIC = set('fc cf ac afc sc ssc club de del la le les the of and united city town real sporting olympique stade racing ud cd rcd sv vfb vfl tsg fk sk if bk as aj rc ogc us st sl cp cd fco 1 04 05 07 93 hotspur albion wanderers'.split())
+ALT = {'paris saint-germain': ['psg'], 'internazionale': ['inter'], 'manchester city': ['city'], 'manchester united': ['united'],
+       'tottenham hotspur': ['spurs'], 'bayern munich': ['munich', 'munchen'], 'atletico madrid': ['atletico'], 'borussia monchengladbach': ['gladbach'],
+       'sc freiburg': ['fribourg'], 'mainz': ['mayence'], 'werder bremen': ['breme'], 'napoli': ['naples'], 'as roma': ['rome'], 'lazio': ['rome'],
+       'sevilla': ['seville'], 'sporting cp': ['lisbonne'], 'benfica': ['lisbonne'], 'eintracht frankfurt': ['francfort'], 'hamburg sv': ['hambourg'],
+       'barcelona': ['barcelone', 'barca'], 'athletic club': ['bilbao'], 'fiorentina': ['florence'], 'genoa': ['genes'], 'fc cologne': ['cologne', 'koln'],
+       'juventus': ['juve'], 'saint-etienne': ['etienne', 'asse'], 'olympique lyonnais': ['lyon'], 'marseille': ['marseille'], 'fc copenhagen': ['copenhague'],
+       'red star fc 93': ['red', 'star'], 'stade rennais': ['rennes'], 'como': ['come'], 'le havre ac': ['havre'], 'internazionale': ['inter'], 'brighton & hove albion': ['brighton'], 'nottingham forest': ['nottingham']}
+def toks(name):
+    n = norm(name)
+    t = {w for w in re.split(r'[^a-z0-9]+', n) if len(w) >= 3 and w not in GENERIC}
+    for k, v in ALT.items():
+        if n == k: t |= set(v)
+    return t
+def words(text):
+    return set(re.split(r'[^a-z0-9]+', norm(text)))
+FILLER = re.compile(r'tv lux sport|vivez en direct|chaîne événementielle|chaine evenementielle|programmes? (à venir|a venir|suivants)|fin des programmes|en continu|sport en direct 24', re.I)
+LIVE_X = re.compile(r'^\s*live\b|\(live\)|\blive\s*[:\-]|en direct|\(direct\)|\bdirect\b|en directo|\(directo\)|\bdiretta\b|ao vivo|\bdireto\b|\blive\b', re.I)
+REPLAY_X = re.compile(r'rediff|replay|r[ée]sum[ée]|highlights|best of|classic|r[ée]tro\b|rewind|diff[ée]r[ée]|\(r\)|souvenir|les plus beaux|archives?|greatest|memorable|unforgettable|repeticion|repetición|replica|wiederholung|zusammenfassung|resumen|sintesi|reprise', re.I)
+SEASON_X = re.compile(r'\b(?:19|20)?(\d\d)\s*[/\-]\s*(?:19|20)?(\d\d)\b')
+CUR_SEASON = (DAY0.year % 100) if DAY0.month >= 7 else (DAY0.year % 100 - 1)
+def old_season(text):
+    for a, b in SEASON_X.findall(text):
+        a, b = int(a), int(b)
+        if b == (a + 1) % 100 and a != CUR_SEASON:
+            return True
+    return False
+
+events = []
+lp = os.path.join(SRC, 'live.json')
+if os.path.exists(lp):
+    for t, sport, lg, h, a, name in json.load(open(lp))['events']:
+        events.append((t, sport, toks(h) if h else set(), toks(a) if a else set(), name))
+fp = os.path.join(OUT, 'foot.json')
+past = []
+if os.path.exists(fp):
+    F = json.load(open(fp))
+    for L in F['leagues']:
+        T = L['teams']
+        for m in L['m']:
+            if m[5] == 'fin':
+                past.append((m[0], 'soccer', toks(T.get(m[1], {}).get('n', '')), toks(T.get(m[2], {}).get('n', ''))))
+LEAGUE_X = [('fra.1', r'ligue 1'), ('fra.2', r'ligue 2'), ('eng.1', r'premier league'), ('eng.2', r'championship'), ('esp.1', r'liga\b(?! portugal)|laliga'),
+            ('ger.1', r'bundesliga'), ('ita.1', r'serie a|calcio'), ('por.1', r'liga portugal|championnat du portugal'), ('ned.1', r'eredivisie'), ('bel.1', r'pro league|jupiler')]
+played = {}
+if os.path.exists(fp):
+    for L in F['leagues']:
+        g = [r[2] for gr in L['groups'] for r in gr['rows']]
+        if g: played[L['id']] = min(g)
+MD_X = re.compile(r'(\d{1,2})\s*(?:e|ème|eme|ª|a)?\s*(?:journée|journee|jornada|giornata|spieltag|matchday|round)|(?:journée|jornada|giornata|matchday|spieltag)\s*(\d{1,2})', re.I)
+def old_matchday(text):
+    tl = norm(text)
+    m = MD_X.search(tl)
+    if not m: return False
+    n = int(m.group(1) or m.group(2))
+    for lid, rx in LEAGUE_X:
+        if re.search(rx, tl) and lid in played:
+            return n < played[lid]
+    return False
+events.sort(key=lambda e: e[0])
+ev_t = [e[0] for e in events]
+import bisect
+stats = {'direct': 0, 'redif': 0, 'inconnu': 0}
+for pr in progs:
+    key, st, du, title, sub, cat, desc, flags, prev = pr
+    if not flags & 1:
+        continue
+    text = title + ' ' + sub
+    if FILLER.search(text) and not re.search(r'\s(/|v|vs|-)\s', title):
+        stats['inconnu'] += 1; continue
+    W = words(text + ' ' + cat)
+    status = None
+    # 1) horaires réels
+    i = bisect.bisect_left(ev_t, st - 15)
+    while i < len(events) and events[i][0] <= st + 75:
+        t, sport, ht, at, name = events[i]; i += 1
+        if not (st + du > t) or (sport == 'soccer') != bool(flags & 2):
+            continue
+        if sport == 'mma':
+            if 'ufc' in W: status = 'direct'
+        elif ht and at and (ht & W) and (at & W):
+            status = 'direct'
+        if status: break
+    if not status:
+        j = bisect.bisect_left(ev_t, st - 75)
+        for t, sport, ht, at, name in events[:j]:
+            if (sport == 'soccer') != bool(flags & 2): continue
+            if st - t > 90 and ht and at and (ht & W) and (at & W):
+                status = 'redif'; break
+    if not status and (flags & 2):
+        for t, sport, ht, at in past:
+            if st - t > 90 and (ht & W) and (at & W):
+                status = 'redif'; break
+    # 2) mentions explicites
+    if not status:
+        if REPLAY_X.search(text) or old_season(text + ' ' + desc[:120]) or old_matchday(text + ' ' + cat + ' ' + desc[:80]):
+            status = 'redif'
+        elif LIVE_X.search(text):
+            status = 'direct'
+        elif prev:
+            status = 'redif'
+    if status == 'direct': pr[7] |= 16
+    elif status == 'redif': pr[7] |= 32
+    stats[status or 'inconnu'] += 1
+print('statuts', stats)
 
 # Groupes francophones : .fr = France ; le reste = francophones hors France
 for ch in channels.values():
@@ -193,7 +304,7 @@ def catid(c):
 days = {}
 sport = []
 seen = set()
-for (key, st, du, t, s, c, d, fl) in sorted(progs, key=lambda p: (cidx[p[0]], p[1])):
+for (key, st, du, t, s, c, d, fl, _prev) in sorted(progs, key=lambda p: (cidx[p[0]], p[1])):
     k = (key, st)
     if k in seen: continue
     seen.add(k)

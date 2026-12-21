@@ -160,6 +160,8 @@ input[type=search],select{border:1px solid var(--line);background:var(--card);bo
 .b.pay{background:light-dark(#fde8c8,#3e2c0d);color:light-dark(#7a4a00,#ffcf7a)}
 .b.box{background:light-dark(#e3e9f7,#1b2640);color:light-dark(#22437f,#a9c1ff)}
 .b.live{background:var(--red);color:#fff}
+.b.redif{background:light-dark(#e4e6ea,#2a2f36);color:light-dark(#3b4150,#c9ced8)}
+.uns{margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px 12px}.uns summary{cursor:pointer;min-height:36px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.uns .grid2{margin-top:10px}
 .b.en{background:light-dark(#e7e1fb,#2a2246);color:light-dark(#4b2fb0,#c6b6ff)}
 .b.int{background:light-dark(#f8e1ea,#40172a);color:light-dark(#99204f,#ffb1cf)}
 .b.fcn{background:var(--yel);color:#111}
@@ -278,7 +280,7 @@ function parisMin(dateIso, hhmm) {
 }
 
 /* ---------- État ---------- */
-const S = Object.assign({view:'accueil', day:null, fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', scope:'day', matchOnly:true, fWhen:'all', chG:'fr', chT:'all', chQ:'', at:'now', q:'', pay:'all'}, window.claude?.hot?.data?.S || {});
+const S = Object.assign({view:'accueil', day:null, fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', scope:'day', matchOnly:true, fWhen:'all', fAir:'direct', chG:'fr', chT:'all', chQ:'', at:'now', q:'', pay:'all'}, window.claude?.hot?.data?.S || {});
 let META = null, SPORT = [], CH = [];
 const DAYS = {};
 let favCh = new Set(store.get('favCh', [])), myList = store.get('myList', []), shown = 0;
@@ -307,7 +309,15 @@ function toSP(r) { return {c:r[0], s:r[1], d:r[2], t:r[3], u:r[4], k:META.cats[r
 const chOf = p => CH[p.c];
 const isLive = p => { const n = nowMin(); return p.s <= n && n < p.s + p.d };
 const isMatch = p => /\s\/\s|\sv\.?\s|\svs\.?\s|\s-\s|\sx\s|\bcontre\b/i.test(p.t + ' ' + p.u) && !/résumé|highlights|magazine|avant-match|after|debrief|retro|classic|best of|show|replay|rewind|preview|review|talk/i.test(p.t + ' ' + p.k);
-const isDirect = p => (p.f & 4) || /\(direct\)|en direct|\blive\b/i.test(p.t + ' ' + p.u);
+const isDirect = p => !!(p.f & 16);
+const isReplay = p => !!(p.f & 32);
+function airBadge(ps) {
+  const live = ps.some(isLive), dir = ps.some(isDirect), rep = ps.length && ps.every(isReplay);
+  if (dir && live) return '<span class="b live">● EN DIRECT</span>';
+  if (dir) return '<span class="b live">Direct</span>';
+  if (rep) return `<span class="b redif">Rediffusion</span>${live ? '<span class="b">En cours</span>' : ''}`;
+  return live ? '<span class="b">En cours</span>' : '';
+}
 const compOf = p => { const s = p.t + ' ' + p.u + ' ' + p.k + ' ' + (CH[p.c]?.n || ''); for (const [n, r] of COMPS) if (r.test(s)) return n; return 'Autres' };
 const sportOf = p => { const s = p.k + ' ' + p.t; for (const [n, r] of SPORTS) if (r.test(s)) return n; return 'Autres' };
 function teamsKey(p) {
@@ -336,7 +346,7 @@ function progCard(p, opt = {}) {
     <div class="t">${hm(p.s)}<small>${opt.day ? esc(fDs.format(new Date(p.s * 60000))) + '<br>' : ''}${dur(p.d)}</small></div>
     <button class="open" data-open="${esc(id)}" style="border:0;background:none;padding:0;text-align:left">
       <h3>${esc(p.t)}</h3>${p.u ? `<div class="s">${esc(p.u)}</div>` : ''}
-      <div class="c"><span class="b">${esc(ch.n)}</span>${badgeCh(ch)}${live ? '<span class="b live">En cours</span>' : isDirect(p) ? '<span class="b live">Direct</span>' : ''}${isFav(p) ? '<span class="b fcn">★ Favori</span>' : ''}${p.k ? `<span class="b">${esc(p.k)}</span>` : ''}</div>
+      <div class="c"><span class="b">${esc(ch.n)}</span>${badgeCh(ch)}${airBadge([p])}${isFav(p) ? '<span class="b fcn">★ Favori</span>' : ''}${p.k ? `<span class="b">${esc(p.k)}</span>` : ''}</div>
       ${live ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
     </button>
     <button class="star" data-star="${esc(id)}" aria-pressed="${inList}" aria-label="Ajouter à ma liste">${inList ? '★' : '☆'}</button>
@@ -347,11 +357,11 @@ function pid(p) { const id = CH[p.c].id + '@' + p.s; PIDX.set(id, p); return id 
 
 /* ---------- Regroupement des matchs (cascade France > francophone > anglais > ailleurs) ---------- */
 function groupMatches(list) {
-  const map = new Map();
-  for (const p of list) {
+  const map = new Map(), last = new Map();
+  for (const p of [...list].sort((a, b) => a.s - b.s)) {
     const k = teamsKey(p);
-    const key = k ? k + '@' + Math.round(p.s / 20) : 'x' + p.c + '@' + p.s;
-    if (!map.has(key)) map.set(key, []);
+    let key = k ? last.get(k) : null;
+    if (!key || p.s - map.get(key)[0].s > 30) { key = k ? k + '@' + p.s : 'x' + p.c + '@' + p.s; map.set(key, []); if (k) last.set(k, key) }
     map.get(key).push(p);
   }
   return [...map.values()].map(ps => {
@@ -364,7 +374,7 @@ function matchCard(m, showDay) {
   const msg = g === 'fr' ? '' : g === 'frx' ? 'Pas sur une chaîne française. En français ailleurs :' : g === 'en' ? 'Pas trouvé en français. En anglais sur :' : 'Pas trouvé en français ni en anglais. Ailleurs :';
   const title = p.t.includes('|') ? p.t.split('|').slice(1).join(' ').trim() || p.t : p.t;
   return `<div class="m${isFav(p) ? ' fav' : ''}" ${p.f & 8 ? 'style="border-color:var(--yel)"' : ''}>
-    <div class="hd"><div><div class="time">${showDay ? esc(fDs.format(new Date(m.s * 60000))) + ' · ' : ''}${hm(m.s)} ${live ? '<span class="b live">En cours</span>' : isDirect(p) ? '<span class="b live">Direct</span>' : ''}</div><div class="comp">${esc(compOf(p))}${p.u && !p.t.includes('|') ? ' · ' + esc(p.u) : ''}</div></div>
+    <div class="hd"><div><div class="time">${showDay ? esc(fDs.format(new Date(m.s * 60000))) + ' · ' : ''}${hm(m.s)} ${airBadge(m.ps)}</div><div class="comp">${esc(compOf(p))}${p.u && !p.t.includes('|') ? ' · ' + esc(p.u) : ''}</div></div>
     <button class="star" data-star="${esc(pid(p))}" aria-pressed="${myList.some(x => x.id === pid(p))}" aria-label="Ajouter à ma liste">${myList.some(x => x.id === pid(p)) ? '★' : '☆'}</button></div>
     <h3 data-open="${esc(pid(p))}">${esc(title)}</h3>
     ${msg ? `<div class="alt">${msg}</div>` : ''}
@@ -378,14 +388,14 @@ const V = {};
 V.accueil = async () => {
   const today = dkey(Date.now()), n = nowMin();
   const sp = SPORT.filter(p => p.s + p.d > n && p.s < n + 36 * 60);
-  const footLive = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && p.s <= n + 5 && p.s + p.d > n));
-  const footNext = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && p.s > n)).slice(0, 12);
-  const otherLive = groupMatches(sp.filter(p => !(p.f & 2) && isMatch(p) && isLive(p) && GORD[CH[p.c].g] <= 1)).slice(0, 8);
+  const footLive = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && !isReplay(p) && p.s <= n + 5 && p.s + p.d > n)).sort((a, b) => b.ps.some(isDirect) - a.ps.some(isDirect));
+  const footNext = groupMatches(sp.filter(p => (p.f & 2) && isMatch(p) && !isReplay(p) && p.s > n)).sort((a, b) => (b.ps.some(isDirect) - a.ps.some(isDirect)) || a.s - b.s).slice(0, 12);
+  const otherLive = groupMatches(sp.filter(p => !(p.f & 2) && isMatch(p) && isDirect(p) && isLive(p) && GORD[CH[p.c].g] <= 1)).slice(0, 8);
   await loadFoot().catch(() => null);
   let html = teamsBlock();
-  html += `<div class="sec"><h2>Foot en ce moment</h2><small>${footLive.length} match${footLive.length > 1 ? 's' : ''}</small></div>`;
+  html += `<div class="sec"><h2>Foot en ce moment</h2><small>sans les rediffusions</small><small>${footLive.length} match${footLive.length > 1 ? 's' : ''}</small></div>`;
   html += footLive.length ? `<div class="grid2">${footLive.map(matchCard).join('')}</div>` : `<div class="empty">Aucun match de foot en direct à cette heure dans le guide.</div>`;
-  html += `<div class="sec"><h2>Foot à venir</h2><small>prochaines 36 h</small></div>${LEGEND}`;
+  html += `<div class="sec"><h2>Foot à venir</h2><small>prochaines 36 h, directs confirmés en premier</small></div>${LEGEND}`;
   html += footNext.length ? `<div class="grid2">${footNext.map(matchCard).join('')}</div>` : `<div class="empty">Pas de match annoncé dans les 36 prochaines heures.</div>`;
   html += `<p><a class="btn" href="#foot">Tous les matchs de foot</a></p>`;
   if (otherLive.length) html += `<div class="sec"><h2>Autres sports en cours</h2></div><div class="grid2">${otherLive.map(matchCard).join('')}</div>`;
@@ -398,7 +408,7 @@ V.accueil = async () => {
 };
 function teamMatches(t, lim) {
   const n = nowMin();
-  return noReplays(groupMatches(SPORT.filter(p => p.s + p.d > n && (isMatch(p) || isDirect(p)) && teamHit(p, t)))).slice(0, lim);
+  return noReplays(groupMatches(SPORT.filter(p => p.s + p.d > n && !isReplay(p) && (isMatch(p) || isDirect(p)) && teamHit(p, t)))).slice(0, lim);
 }
 function teamsBlock() {
   if (!myTeams.length) return `<section class="hero"><span class="tag">Mes équipes</span><h2>Suis <b>tes</b> équipes</h2><div class="note">Choisis tes clubs, sélections ou combattants préférés : leurs prochains matchs s'afficheront ici, sur toutes les chaînes.</div><div class="acts"><a class="btn y" href="#equipes">Choisir mes équipes</a></div></section>`;
@@ -435,7 +445,7 @@ function addTeam(v) {
 }
 async function dayList() { return S.day ? (await loadDay(S.day)) : [] }
 /* ---------- Filtres communs (sport, pays, compétition, équipe, langue, chaînes) ---------- */
-const FDEF = {fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', pay:'all', matchOnly:true, fWhen:'all', scope:'day', noRep:true};
+const FDEF = {fComp:'Tout', fSport:'Tout', fCountry:'Tout', fTeam:'', fLang:'all', pay:'all', matchOnly:true, fWhen:'all', fAir:'direct', scope:'day'};
 let TEAMS = [], myTeams = store.get('myTeams', []);
 const countryOf = p => { const s = p.t + ' ' + p.u + ' ' + p.k + ' ' + (CH[p.c]?.n || ''); for (const [, r, c] of COMPS) if (r.test(s)) return c; return 'Reste du monde' };
 function matchName(p) {
@@ -479,7 +489,8 @@ function applyFilters(rows, mode, skip) {
     if (mode !== 'foot' && !(p.f & 1)) return false;
     if ((S.scope === 'all' || mode === 'paris' || today) && p.s + p.d <= n) return false;
     if (S.matchOnly && !(isMatch(p) || (mode === 'sport' && isDirect(p)))) return false;
-    if (S.fWhen === 'live' && !isLive(p)) return false;
+    if (S.fWhen === 'live' && !(isLive(p) && !isReplay(p))) return false;
+    if (mode === 'paris' ? isReplay(p) : (S.fAir === 'direct' && isReplay(p)) || (S.fAir === 'redif' && !isReplay(p))) return false;
     if (/^\d\d:\d\d$/.test(S.fWhen)) {
       if (S.scope === 'all' || mode === 'paris') { const [h, m] = fT.format(new Date(p.s * 60000)).split(':').map(Number), [H, M] = S.fWhen.split(':').map(Number); if (h * 60 + m < H * 60 + M && p.s + p.d <= parisMin(fK.format(new Date(p.s * 60000)), S.fWhen)) return false }
       else if (p.s + p.d <= parisMin(`${S.day.slice(0, 4)}-${S.day.slice(4, 6)}-${S.day.slice(6)}`, S.fWhen)) return false;
@@ -503,12 +514,13 @@ function filterBar(mode, base) {
   const cc = cnt('country', p => p.f & 2 ? countryOf(p) : '-');
   const cp = cnt('comp', p => p.f & 2 ? compOf(p) : '-');
   const opt = (v, l, cur, n) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}${n != null ? ' (' + n + ')' : ''}</option>`;
-  const active = ['fSport', 'fCountry', 'fComp', 'fTeam', 'fLang', 'pay', 'fWhen'].filter(k => S[k] !== FDEF[k]).length;
+  const active = ['fSport', 'fCountry', 'fComp', 'fTeam', 'fLang', 'pay', 'fWhen', 'fAir'].filter(k => S[k] !== FDEF[k]).length;
   const showFootFilters = mode === 'foot' || S.fSport === 'Football' || S.fSport === 'Tout';
   const hours = ['06:00', '09:00', '12:00', '14:00', '16:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
   return `<section class="flt" aria-label="Filtres">
   <div class="fhead"><b>Filtres</b>${active ? `<span class="b fcn">${active} actif${active > 1 ? 's' : ''}</span>` : ''}<button class="btn sm" data-fclear="1">Tout effacer</button></div>
   ${mode !== 'foot' ? `<div class="flab">Sport</div><div class="chips scroll">${['Tout', ...SPORTS.map(x => x[0]), 'Autres'].filter(x => x === 'Tout' || cs[x] || S.fSport === x).map(x => `<button class="chip" data-fsport="${esc(x)}" aria-pressed="${S.fSport === x}">${x === 'Tout' ? 'Tous' : esc(x) + ' ' + (cs[x] || 0)}</button>`).join('')}</div>` : ''}
+  ${mode !== 'paris' ? `<div class="flab">Diffusion</div><div class="chips scroll"><button class="chip live" data-air="direct" aria-pressed="${S.fAir === 'direct'}">● Directs</button><button class="chip" data-air="redif" aria-pressed="${S.fAir === 'redif'}">Rediffusions</button><button class="chip" data-air="all" aria-pressed="${S.fAir === 'all'}">Tout</button></div>` : ''}
   <div class="flab">Quand</div><div class="chips scroll"><button class="chip" data-when="all" aria-pressed="${S.fWhen === 'all'}">${S.scope === 'all' || mode === 'paris' ? 'Tous les horaires' : 'Toute la journée'}</button><button class="chip live" data-when="live" aria-pressed="${S.fWhen === 'live'}">● En direct maintenant</button>${hours.map(h => `<button class="chip" data-when="${h}" aria-pressed="${S.fWhen === h}">Dès ${h.replace(':00', ' h')}</button>`).join('')}</div>
   <div class="flab">Équipes${myTeams.length ? '' : ' <a href="#equipes" class="lnk">choisir mes favorites</a>'}</div>
   <div class="chips scroll">${myTeams.length ? `<button class="chip" data-team="__fav" aria-pressed="${S.fTeam === '__fav'}">★ Mes équipes</button>` : ''}${myTeams.map(t => `<button class="chip" data-team="${esc(t)}" aria-pressed="${norm(S.fTeam) === norm(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-team="" aria-pressed="${!S.fTeam}">Toutes</button></div>
@@ -519,18 +531,21 @@ function filterBar(mode, base) {
     <label>Langue de diffusion<select id="fLang">${opt('all', 'Toutes', S.fLang)}${opt('fr', 'Chaînes françaises', S.fLang)}${opt('frx', 'Francophones hors France', S.fLang)}${opt('en', 'Anglais', S.fLang)}${opt('int', 'Ailleurs', S.fLang)}</select></label>
     <label>Chaînes<select id="payf">${opt('all', 'Gratuites et payantes', S.pay)}${opt('free', 'Gratuites seulement', S.pay)}${opt('pay', 'Payantes / hors TNT', S.pay)}</select></label>
   </div>
-  <div class="row"><label class="tog"><input type="checkbox" id="mo" ${S.matchOnly ? 'checked' : ''}>Matchs et combats seulement</label>${mode !== 'paris' ? `<label class="tog"><input type="checkbox" id="norep" ${S.noRep !== false ? 'checked' : ''}>Sans rediffusions</label><label class="tog"><input type="checkbox" id="scope" ${S.scope === 'all' ? 'checked' : ''}>Tous les jours</label>` : ''}</div>
+  <div class="row"><label class="tog"><input type="checkbox" id="mo" ${S.matchOnly ? 'checked' : ''}>Matchs et combats seulement</label>${mode !== 'paris' ? `<label class="tog"><input type="checkbox" id="scope" ${S.scope === 'all' ? 'checked' : ''}>Tous les jours</label>` : ''}</div>
   </section><datalist id="teamList">${TEAMS.map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
 }
 async function sportsView(mode) {
   const all = S.scope === 'all' && S.fWhen !== 'live';
   const base = S.fWhen === 'live' ? await loadDay(dkey(Date.now())) : all ? SPORT : await dayList();
   let ms = groupMatches(applyFilters(base, mode));
-  if (S.noRep !== false) ms = noReplays(ms);
   const lim = shown || 120;
   const title = mode === 'foot' ? 'Football' : 'Tous les sports';
   let html = `<div class="sec"><h2>${title}</h2><small>${all ? 'tout le guide' : esc(fD.format(new Date(parseDayKey(S.day))))} · ${ms.length} résultat${ms.length > 1 ? 's' : ''}${S.fTeam ? ' · ' + (S.fTeam === '__fav' ? 'mes équipes' : esc(S.fTeam)) : ''}</small></div>${filterBar(mode, base)}${LEGEND}`;
-  if (ms.length) html += `<div class="grid2">${ms.slice(0, lim).map(m => matchCard(m, all)).join('')}</div>${ms.length > lim ? `<button class="btn more" data-more="1">Voir plus (${ms.length - lim})</button>` : ''}`;
+  if (ms.length && S.fAir === 'direct') {
+    const sure = ms.filter(m => m.ps.some(isDirect)), unsure = ms.filter(m => !m.ps.some(isDirect));
+    html += `<div class="sec"><h3 class="gh">● Directs confirmés</h3><small>${sure.length}</small></div>` + (sure.length ? `<div class="grid2">${sure.slice(0, lim).map(m => matchCard(m, all)).join('')}</div>` : `<div class="empty">Aucun direct confirmé pour ces filtres.</div>`);
+    if (unsure.length) html += `<details class="uns"${sure.length ? '' : ' open'}><summary><b>Direct non confirmé</b> (${unsure.length}) <span class="note">le guide ne dit pas si c'est en direct ou une rediffusion</span></summary><div class="grid2">${unsure.slice(0, lim).map(m => matchCard(m, all)).join('')}</div></details>`;
+  } else if (ms.length) html += `<div class="grid2">${ms.slice(0, lim).map(m => matchCard(m, all)).join('')}</div>${ms.length > lim ? `<button class="btn more" data-more="1">Voir plus (${ms.length - lim})</button>` : ''}`;
   else html += `<div class="empty">Rien pour ces filtres${all ? ' dans tout le guide' : ' ce jour-là'}.${S.fTeam ? ` <button class="btn y" data-ask="${esc(S.fTeam + ' prochain match')}">Chercher le prochain match de ${esc(S.fTeam)} sur le web</button>` : ''}${!all ? ' <button class="btn" data-scopeall="1">Chercher sur tous les jours</button>' : ''}</div>`;
   if (META.cover.en && S.day > dkey(META.cover.en * 60000) && !all) html += `<p class="note">Les guides anglais et étrangers couvrent seulement jusqu'au ${esc(fD.format(new Date(Math.min(...[META.cover.en, META.cover.int].filter(Boolean), META.cover.fr) * 60000)))} : au-delà, seules les chaînes francophones sont listées.</p>`;
   return html;
@@ -544,8 +559,8 @@ const NOTE_FR = {'Champions League':'Ligue des champions', 'Champions League qua
 let FOOTP = null;
 async function loadFoot() { if (FOOT) return FOOT; if (!FOOTP) FOOTP = getJSON('data/foot.json').then(d => (FOOT = d)).catch(e => { FOOTP = null; throw e }); return FOOTP }
 function tvFor(t, hn, an) {
-  const res = SPORT.filter(p => (p.f & 2) && Math.abs(p.s - t) <= 35 && (teamHit(p, hn) || teamHit(p, an)));
-  res.sort((a, b) => GORD[CH[a.c].g] - GORD[CH[b.c].g] || CH[a.c].pay - CH[b.c].pay);
+  const res = SPORT.filter(p => (p.f & 2) && !isReplay(p) && Math.abs(p.s - t) <= 35 && (teamHit(p, hn) || teamHit(p, an)));
+  res.sort((a, b) => isDirect(b) - isDirect(a) || GORD[CH[a.c].g] - GORD[CH[b.c].g] || CH[a.c].pay - CH[b.c].pay);
   const seen = new Set(); return res.filter(p => !seen.has(p.c) && seen.add(p.c));
 }
 const BROAD = {'fra.1': 'Ligue 1+ (plateforme payante)', 'fra.2': 'beIN SPORTS (payant)'};
@@ -751,7 +766,7 @@ async function openProg(id) {
   same.sort((a, b) => GORD[CH[a.c].g] - GORD[CH[b.c].g] || a.s - b.s);
   const inList = myList.some(x => x.id === id);
   $('#dB').innerHTML = `${full.u ? `<div><b>${esc(full.u)}</b></div>` : ''}
-    <dl class="kv"><dt>Chaîne</dt><dd>${esc(ch.n)} ${badgeCh(ch)}</dd><dt>Pays / langue</dt><dd>${esc(ch.c)} · ${GRP[ch.g]}</dd><dt>Durée</dt><dd>${dur(full.d)}</dd>${full.k ? `<dt>Genre</dt><dd>${esc(full.k)}</dd>` : ''}${full.f & 2 ? `<dt>Compétition</dt><dd>${esc(compOf(full))}</dd>` : ''}</dl>
+    <dl class="kv"><dt>Chaîne</dt><dd>${esc(ch.n)} ${badgeCh(ch)}</dd><dt>Pays / langue</dt><dd>${esc(ch.c)} · ${GRP[ch.g]}</dd><dt>Diffusion</dt><dd>${isDirect(full) ? 'Direct (confirmé par le calendrier ou le guide)' : isReplay(full) ? 'Rediffusion' : 'Non précisé par le guide'}</dd><dt>Durée</dt><dd>${dur(full.d)}</dd>${full.k ? `<dt>Genre</dt><dd>${esc(full.k)}</dd>` : ''}${full.f & 2 ? `<dt>Compétition</dt><dd>${esc(compOf(full))}</dd>` : ''}</dl>
     ${full.x ? `<p style="margin:0">${esc(full.x)}</p>` : ''}
     <div class="acts"><button class="btn y" data-star="${esc(id)}" aria-pressed="${inList}">${inList ? '★ Dans ma liste' : '☆ Ajouter à ma liste'}</button><button class="btn" data-ics="p:${esc(id)}">Agenda (.ics)</button><button class="btn" data-chan="${p.c}">Programme de la chaîne</button>${full.f & 1 ? `<button class="btn" data-ask="${esc((full.t.split('|').pop() || full.t).trim() + ' ' + fDs.format(new Date(full.s * 60000)))}">Autres diffusions (web)</button>` : ''}</div>
     ${same.length ? `<div><b>Aussi diffusé sur</b><div class="chans" style="margin-top:6px">${same.slice(0, 20).map(q => `<button data-open="${esc(pid(q))}"><i class="dot ${CH[q.c].g}"></i>${esc(CH[q.c].n)} · ${hm(q.s)}</button>`).join('')}</div></div>` : ''}`;
@@ -856,7 +871,7 @@ function go(v) { S.view = v; shown = 0; render(); window.scrollTo(0, 0) }
 function route() { const h = location.hash.slice(1); go(V[h] ? h : 'accueil') }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-league],[data-team-open],[data-favteam],[data-icsm],[data-odds],[data-when],[data-fsport],[data-addfav],[data-delteam],[data-seeteam],[data-team],[data-addteam],[data-fclear],[data-scopeall],[data-mode],[data-open],[data-star],[data-fav],[data-day],[data-chg],[data-cht],[data-chan],[data-more],[data-ask],[data-ics],[data-q],[data-clear],[data-reset],[data-retry]');
+  const t = e.target.closest('[data-air],[data-league],[data-team-open],[data-favteam],[data-icsm],[data-odds],[data-when],[data-fsport],[data-addfav],[data-delteam],[data-seeteam],[data-team],[data-addteam],[data-fclear],[data-scopeall],[data-mode],[data-open],[data-star],[data-fav],[data-day],[data-chg],[data-cht],[data-chan],[data-more],[data-ask],[data-ics],[data-q],[data-clear],[data-reset],[data-retry]');
   if (!t) return;
   const d = t.dataset;
   if (d.star) {
@@ -880,6 +895,7 @@ document.addEventListener('click', async e => {
   if (d.favteam) { const i = myTeams.findIndex(x => alts(x).includes(norm(d.favteam)) || norm(x) === norm(d.favteam)); if (i >= 0) myTeams.splice(i, 1); else myTeams.push(d.favteam); store.set('myTeams', myTeams); t.textContent = i >= 0 ? '☆ Ajouter à mes équipes' : '★ Dans mes équipes'; toast(i >= 0 ? 'Retirée de mes équipes' : 'Ajoutée à mes équipes'); render(); return }
   if (d.icsm) { const [lid, tt, h, a] = d.icsm.split('|'), L = FOOT?.leagues.find(l => l.id === lid); if (!L) return; const tv = tvFor(+tt, L.teams[h].n, L.teams[a].n); return saveIcs([icsEvent(lid + tt + h, +tt, 110, `${L.teams[h].n} - ${L.teams[a].n} (${L.n})`, tv[0] ? CH[tv[0].c].n : (BROAD[lid] || ''), 'Horaire à vérifier quelques jours avant.')], `${L.teams[h].n} - ${L.teams[a].n}.ics`) }
   if (d.when) { S.fWhen = d.when; shown = 0; return render() }
+  if (d.air) { S.fAir = d.air; shown = 0; return render() }
   if (d.fsport) { S.fSport = d.fsport; if (d.fsport !== 'Tout' && d.fsport !== 'Football') { S.fCountry = 'Tout'; S.fComp = 'Tout' } shown = 0; return render() }
   if (d.addfav) return addTeam(d.addfav);
   if (d.delteam) { myTeams = myTeams.filter(x => x !== d.delteam); store.set('myTeams', myTeams); if (S.fTeam === d.delteam) S.fTeam = ''; toast(d.delteam + ' retirée'); return render() }
